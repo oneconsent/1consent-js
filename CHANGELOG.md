@@ -3,6 +3,17 @@
 Releases of the `sdk` line: `@1consent/react`, `@1consent/nextjs` and `@1consent/cli` release
 together at one version. Release tags are listed in [RELEASING.md](RELEASING.md).
 
+## 0.3.2
+
+- The React fast path queues a returning visitor's saved Google Consent Mode
+  choice before activating governed resources. It checks the current scope
+  before using the stored choice.
+- `useConsent` reads the saved category choice when the category has no
+  optional services. Next.js includes the same consent behavior.
+- The Design Kit can preview the Split preference center in official 1Consent
+  designs. The CLI identifies reserved filenames in custom designs before
+  uploading files.
+
 ## 0.3.1
 
 - The Design Kit automatically selects a compatible design when the workspace
