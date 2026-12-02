@@ -26,6 +26,9 @@ npm install @1consent/react
   configured service or category.
 - `useConsent(name)` returns whether a service or category currently has
   saved consent (`false` until consent is known) and reacts to CMP updates.
+  A category with optional services has consent only when every one of them
+  has, as its switch shows; a category without optional services has its own
+  saved choice. This also holds for a choice saved by an earlier CMP version.
   Consent is known once the CMP has loaded, with or without the provider. With
   the provider and generated `fastPathVersions`, a stored choice is known from
   the first client render. Versions 0.1.0 and earlier report consent only with
@@ -57,6 +60,12 @@ external downloads can finish after paint. The integration does not hold page
 rendering while waiting for vendors. Missing, expired or stale consent remains
 inert until the CMP establishes current permission. SPA gates activate through
 the inline engine's observer after mounting; they have no initial-paint promise.
+
+With Google Consent Mode on, the inline engine queues the stored choice's
+`consent update` before it activates a gate, and the CMP does not send the same
+update again. When the banner is installed through Google Tag Manager, gates
+activate after the CMP has loaded, because Google Tag Manager accepts the
+choice only from the loaded CMP.
 
 ## Trusted Types
 

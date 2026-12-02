@@ -6,7 +6,7 @@ var __export = (target, all) => {
 
 // src/vite-plugin.ts
 import fs4 from "node:fs";
-import path3 from "node:path";
+import path4 from "node:path";
 import { fileURLToPath } from "node:url";
 
 // ../../contracts/dist/runtime-id-validation.js
@@ -897,10 +897,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path4) {
-  if (!path4)
+function getElementAtPath(obj, path5) {
+  if (!path5)
     return obj;
-  return path4.reduce((acc, key) => acc?.[key], obj);
+  return path5.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -1240,11 +1240,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path4, issues) {
+function prefixIssues(path5, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path4);
+    iss.path.unshift(path5);
     return iss;
   });
 }
@@ -1706,16 +1706,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path4 = []) => {
+  const processError = (error63, path5 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path4, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
       } else {
-        const fullpath = [...path4, ...issue2.path];
+        const fullpath = [...path5, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -1754,17 +1754,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path4 = []) => {
+  const processError = (error63, path5 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path4, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
       } else {
-        const fullpath = [...path4, ...issue2.path];
+        const fullpath = [...path5, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -1803,8 +1803,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path4 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path4) {
+  const path5 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path5) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -18942,13 +18942,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path4 = ref.slice(1).split("/").filter(Boolean);
-  if (path4.length === 0) {
+  const path5 = ref.slice(1).split("/").filter(Boolean);
+  if (path5.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path4[0] === defsKey) {
-    const key = path4[1] === void 0 ? void 0 : decodeJSONPointerSegment(path4[1]);
+  if (path5[0] === defsKey) {
+    const key = path5[1] === void 0 ? void 0 : decodeJSONPointerSegment(path5[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -19797,6 +19797,48 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
+// ../../shared/dist/design-view-artifact.js
+var DESIGN_VIEW_SLOTS = ["main", "trigger", "details"];
+var OFFICIAL_DESIGN_VARIANT_ARTIFACTS = ["details-split"];
+var DESIGN_VIEW_ARTIFACT_PATTERN = [
+  ...OFFICIAL_DESIGN_VARIANT_ARTIFACTS,
+  ...DESIGN_VIEW_SLOTS
+].join("|");
+function isDesignViewVariantArtifact(value) {
+  return OFFICIAL_DESIGN_VARIANT_ARTIFACTS.some((artifact) => artifact === value);
+}
+function designViewArtifactTemplate(artifact) {
+  return `${artifact}.1cl.html`;
+}
+function designViewArtifactStylesheet(artifact) {
+  return `${artifact}.css`;
+}
+function designViewVariantArtifactFile(filename) {
+  for (const artifact of OFFICIAL_DESIGN_VARIANT_ARTIFACTS) {
+    if (filename === designViewArtifactTemplate(artifact))
+      return { artifact, kind: "view" };
+    if (filename === designViewArtifactStylesheet(artifact))
+      return { artifact, kind: "styles" };
+  }
+  return null;
+}
+var DESIGN_VIEW_VARIANT_ARTIFACT_FILES = OFFICIAL_DESIGN_VARIANT_ARTIFACTS.flatMap((artifact) => [
+  designViewArtifactTemplate(artifact),
+  designViewArtifactStylesheet(artifact)
+]);
+function designSourceFileKind(filename) {
+  if (filename === "vars.css")
+    return "vars";
+  if (filename === "styles.css")
+    return "styles";
+  const variant = designViewVariantArtifactFile(filename);
+  if (variant)
+    return variant.kind;
+  if (DESIGN_VIEW_SLOTS.some((slot) => filename === designViewArtifactTemplate(slot)))
+    return "view";
+  return "template";
+}
+
 // ../../contracts/dist/consent-policy-schema.js
 var CategoryDefinitionSchema = external_exports.object({
   id: external_exports.string(),
@@ -19842,6 +19884,26 @@ var CONSENT_STRING_MAX_LENGTH = 8 * 1024;
 var CONSENT_PUBLICATION_TOKEN_MAX_LENGTH = 4 * 1024;
 
 // ../../contracts/dist/framework-config.js
+var US_DEFAULT_NOTICE_APPEARANCE = {
+  position: "bottom-right",
+  size: "compact"
+};
+var US_DEFAULT_DETAILS_APPEARANCE = {
+  position: "panel-right",
+  size: "default"
+};
+function normalizeLegacyLayoutView(value) {
+  if (typeof value === "string") {
+    if (value === "banner-bottom")
+      return { ...US_DEFAULT_NOTICE_APPEARANCE };
+    if (value === "panel-right")
+      return { ...US_DEFAULT_DETAILS_APPEARANCE };
+    return {};
+  }
+  if (isRecord(value))
+    return value;
+  return {};
+}
 var NOTICE_POSITIONS = [
   "center-center",
   "bottom-left",
@@ -19857,6 +19919,7 @@ var DETAILS_POSITIONS = [
   "bottom-center",
   "panel-right"
 ];
+var DETAILS_LAYOUTS = ["list", "split"];
 var LOGO_ALIGNMENTS = ["left", "center"];
 var BUTTON_ORDERS = ["accept-first", "reject-first"];
 var BUTTON_ALIGNMENTS = ["left", "right", "center", "full"];
@@ -19866,6 +19929,16 @@ var LOGO_ALIGNMENT_SET = new Set(LOGO_ALIGNMENTS);
 var BUTTON_ORDER_SET = new Set(BUTTON_ORDERS);
 var BUTTON_ALIGNMENT_SET = new Set(BUTTON_ALIGNMENTS);
 var BUTTON_EMPHASIS_SET = new Set(BUTTON_EMPHASIS);
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function storedDetailsLayout(value) {
+  const raw = isRecord(value) ? value : {};
+  return normalizeLegacyLayoutView(raw.details).layout === "split" ? "split" : "list";
+}
+function resolveDetailsLayout(value, frameworkType) {
+  return frameworkType.toUpperCase() === "TCF" ? "list" : storedDetailsLayout(value);
+}
 var DEFAULT_TRIGGER_APPEARANCE = {
   theme: "primary",
   position: "bottom-right",
@@ -19998,7 +20071,10 @@ var detailsLayoutSchema = external_exports.object({
   // Derived from the framework-config constants — the single position
   // vocabulary (includes `panel-right`, 1CO-165).
   position: external_exports.enum(DETAILS_POSITIONS),
-  size: external_exports.enum(["default", "compact"])
+  size: external_exports.enum(["default", "compact"]),
+  // Present only for Split (1CO-2005). No default: an absent key is List,
+  // and a default would add the key to every config that passes through.
+  layout: external_exports.enum(DETAILS_LAYOUTS).exclude(["list"]).optional()
 });
 var triggerLayoutSchema = external_exports.object({
   theme: external_exports.literal("primary"),
@@ -20301,10 +20377,10 @@ function isStorableThemeCssToken(value, allowQuotes = false) {
 var THEME_TOKEN_ROOTS = ["globals", "colors", "components"];
 var THEME_RADIUS_TOKEN_PATH = /(?:^|\.)globals\.radii\.(?:base|button|card)$/;
 var THEME_FONT_TOKEN_PATH = /(?:^|\.)globals\.typography\.(?:fontFamily|headingFont|buttonFont)$/;
-function isStorableThemeTokenAt(path4, value) {
-  if (THEME_RADIUS_TOKEN_PATH.test(path4))
+function isStorableThemeTokenAt(path5, value) {
+  if (THEME_RADIUS_TOKEN_PATH.test(path5))
     return isStorableThemeRadius(value);
-  return isStorableThemeCssToken(value, THEME_FONT_TOKEN_PATH.test(path4));
+  return isStorableThemeCssToken(value, THEME_FONT_TOKEN_PATH.test(path5));
 }
 function isThemeTokenBranch(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -20312,29 +20388,29 @@ function isThemeTokenBranch(value) {
 function heldThemeTokenValues(stored) {
   return stored.flatMap((value) => isThemeTokenBranch(value) ? [value.light, value.dark] : [value]);
 }
-function storedThemeTokenChild(stored, key, path4) {
+function storedThemeTokenChild(stored, key, path5) {
   if (!isThemeTokenBranch(stored))
     return stored;
   if ((key === "light" || key === "dark") && "light" in stored && "dark" in stored)
     return stored;
-  return stored[key] ?? (key === "button" && path4.endsWith("globals.radii") ? stored.base : void 0);
+  return stored[key] ?? (key === "button" && path5.endsWith("globals.radii") ? stored.base : void 0);
 }
-function unheldThemeTokens(next, stored, path4) {
+function unheldThemeTokens(next, stored, path5) {
   if (typeof next === "string")
-    return heldThemeTokenValues(stored).includes(next) ? [] : [{ path: path4, value: next }];
+    return heldThemeTokenValues(stored).includes(next) ? [] : [{ path: path5, value: next }];
   if (!isThemeTokenBranch(next))
     return [];
-  return Object.entries(next).flatMap(([key, value]) => unheldThemeTokens(value, stored.map((held) => storedThemeTokenChild(held, key, path4)), `${path4}.${key}`));
+  return Object.entries(next).flatMap(([key, value]) => unheldThemeTokens(value, stored.map((held) => storedThemeTokenChild(held, key, path5)), `${path5}.${key}`));
 }
-function unsafeThemeTokenPaths(next, stored, path4) {
-  return unheldThemeTokens(next, stored, path4).filter((token) => !isStorableThemeTokenAt(token.path, token.value)).map((token) => token.path);
+function unsafeThemeTokenPaths(next, stored, path5) {
+  return unheldThemeTokens(next, stored, path5).filter((token) => !isStorableThemeTokenAt(token.path, token.value)).map((token) => token.path);
 }
 var storableTokenThemeConfigSchema = tokenThemeConfigSchema.superRefine((config2, context) => {
   for (const root of THEME_TOKEN_ROOTS)
-    for (const path4 of unsafeThemeTokenPaths(config2[root], [], root))
+    for (const path5 of unsafeThemeTokenPaths(config2[root], [], root))
       context.addIssue({
         code: "custom",
-        path: path4.split("."),
+        path: path5.split("."),
         message: THEME_TOKEN_ERROR
       });
 });
@@ -20639,11 +20715,11 @@ function resolveLocalizedCopyWithLocale(copy, locale) {
 }
 
 // ../../contracts/dist/customer-design-version.js
-function isRecord(value) {
+function isRecord2(value) {
   return typeof value === "object" && value !== null;
 }
 function isBannerDesignWorkspace(value) {
-  if (!isRecord(value) || value.customization !== "banner" || !isRecord(value.managedViews))
+  if (!isRecord2(value) || value.customization !== "banner" || !isRecord2(value.managedViews))
     return false;
   if (value.framework !== "gdpr" && value.framework !== "tcf" && value.framework !== "us")
     return false;
@@ -20664,7 +20740,7 @@ function isBannerDesignWorkspace(value) {
 }
 
 // ../../contracts/dist/tcf-device-storage.js
-function isRecord2(value) {
+function isRecord3(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function isStorageType(value) {
@@ -20679,7 +20755,7 @@ function positiveIntegerIds(value) {
   return value;
 }
 function validateDisclosureResponse(raw) {
-  if (!isRecord2(raw))
+  if (!isRecord3(raw))
     return null;
   const obj = raw;
   if (!Array.isArray(obj.disclosures))
@@ -20693,7 +20769,7 @@ function validateDisclosureResponse(raw) {
   const rawSdks = obj.sdks ?? [];
   const disclosures = [];
   for (const item of rawDisclosures) {
-    if (!isRecord2(item))
+    if (!isRecord3(item))
       return null;
     const d = item;
     if (typeof d.identifier !== "string" || !d.identifier || d.identifier === "*")
@@ -20749,7 +20825,7 @@ function validateDisclosureResponse(raw) {
   }
   const domains = [];
   for (const item of rawDomains) {
-    if (!isRecord2(item))
+    if (!isRecord3(item))
       return null;
     const d = item;
     if (typeof d.domain !== "string" || !d.domain || d.domain.includes("://") || d.use !== void 0 && typeof d.use !== "string") {
@@ -20762,7 +20838,7 @@ function validateDisclosureResponse(raw) {
   }
   const sdks = [];
   for (const item of rawSdks) {
-    if (!isRecord2(item))
+    if (!isRecord3(item))
       return null;
     const sdk = item;
     if (typeof sdk.name !== "string" || !sdk.name || sdk.use !== void 0 && typeof sdk.use !== "string") {
@@ -20935,6 +21011,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "\u0427\u0443\u0432\u0441\u0442\u0432\u0438\u0442\u0435\u043B\u043D\u0438\u0442\u0435 \u043B\u0438\u0447\u043D\u0438 \u0434\u0430\u043D\u043D\u0438 \u0441\u0435 \u0438\u0437\u043F\u043E\u043B\u0437\u0432\u0430\u0442 \u0441\u0430\u043C\u043E \u0430\u043A\u043E \u0433\u043E \u0440\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0442\u0443\u043A. \u041C\u043E\u0436\u0435\u0442\u0435 \u0434\u0430 \u043F\u0440\u043E\u043C\u0435\u043D\u0438\u0442\u0435 \u0442\u043E\u0432\u0430 \u043F\u043E \u0432\u0441\u044F\u043A\u043E \u0432\u0440\u0435\u043C\u0435.",
     allowSensitiveUseToggleLabel: "\u0420\u0430\u0437\u0440\u0435\u0448\u0430\u0432\u0430\u043D\u0435 \u043D\u0430 \u0438\u0437\u043F\u043E\u043B\u0437\u0432\u0430\u043D\u0435\u0442\u043E",
     serviceDetails: "\u041F\u043E\u0434\u0440\u043E\u0431\u043D\u043E\u0441\u0442\u0438 \u0437\u0430 \u0443\u0441\u043B\u0443\u0433\u0430\u0442\u0430",
+    otherServices: "\u0414\u0440\u0443\u0433\u0438 \u0443\u0441\u043B\u0443\u0433\u0438",
     close: "\u0417\u0430\u0442\u0432\u043E\u0440\u0438",
     yes: "\u0414\u0430",
     no: "\u041D\u0435",
@@ -21047,6 +21124,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Osjetljivi li\u010Dni podaci se koriste samo ako to ovdje dozvolite. Ovo mo\u017Eete promijeniti u bilo kojem trenutku.",
     allowSensitiveUseToggleLabel: "Dozvoli upotrebu",
     serviceDetails: "Detalji usluge",
+    otherServices: "Ostale usluge",
     close: "Zatvori",
     yes: "Da",
     no: "Ne",
@@ -21159,6 +21237,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Les dades personals sensibles nom\xE9s s\u2019utilitzen si ho permets aqu\xED. Pots canviar-ho en qualsevol moment.",
     allowSensitiveUseToggleLabel: "Permet l\u2019\xFAs",
     serviceDetails: "Detalls del servei",
+    otherServices: "Altres serveis",
     close: "Tanca",
     yes: "S\xED",
     no: "No",
@@ -21271,6 +21350,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Citliv\xE9 osobn\xED \xFAdaje se pou\u017E\xEDvaj\xED pouze tehdy, pokud to zde povol\xEDte. Toto nastaven\xED m\u016F\u017Eete kdykoli zm\u011Bnit.",
     allowSensitiveUseToggleLabel: "Povolit pou\u017Eit\xED",
     serviceDetails: "Podrobnosti o slu\u017Eb\u011B",
+    otherServices: "Ostatn\xED slu\u017Eby",
     close: "Zav\u0159\xEDt",
     yes: "Ano",
     no: "Ne",
@@ -21383,6 +21463,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Dim ond os byddwch yn caniat\xE1u hynny yma y defnyddir data personol sensitif. Gallwch newid hyn ar unrhyw adeg.",
     allowSensitiveUseToggleLabel: "Caniat\xE1u defnyddio",
     serviceDetails: "Manylion y gwasanaeth",
+    otherServices: "Gwasanaethau eraill",
     close: "Cau",
     yes: "Ie",
     no: "Na",
@@ -21495,6 +21576,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "F\xF8lsomme personoplysninger bruges kun, hvis du tillader det her. Du kan til enhver tid \xE6ndre dette.",
     allowSensitiveUseToggleLabel: "Tillad anvendelse",
     serviceDetails: "Tjenesteoplysninger",
+    otherServices: "Andre tjenester",
     close: "Luk",
     yes: "Ja",
     no: "Nej",
@@ -21607,6 +21689,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "\u03A4\u03B1 \u03B5\u03C5\u03B1\u03AF\u03C3\u03B8\u03B7\u03C4\u03B1 \u03C0\u03C1\u03BF\u03C3\u03C9\u03C0\u03B9\u03BA\u03AC \u03B4\u03B5\u03B4\u03BF\u03BC\u03AD\u03BD\u03B1 \u03C7\u03C1\u03B7\u03C3\u03B9\u03BC\u03BF\u03C0\u03BF\u03B9\u03BF\u03CD\u03BD\u03C4\u03B1\u03B9 \u03BC\u03CC\u03BD\u03BF \u03B1\u03BD \u03C4\u03BF \u03B5\u03C0\u03B9\u03C4\u03C1\u03AD\u03C8\u03B5\u03C4\u03B5 \u03B5\u03B4\u03CE. \u039C\u03C0\u03BF\u03C1\u03B5\u03AF\u03C4\u03B5 \u03BD\u03B1 \u03C4\u03BF \u03B1\u03BB\u03BB\u03AC\u03BE\u03B5\u03C4\u03B5 \u03BF\u03C0\u03BF\u03B9\u03B1\u03B4\u03AE\u03C0\u03BF\u03C4\u03B5 \u03C3\u03C4\u03B9\u03B3\u03BC\u03AE.",
     allowSensitiveUseToggleLabel: "\u039D\u03B1 \u03B5\u03C0\u03B9\u03C4\u03C1\u03AD\u03C0\u03B5\u03C4\u03B1\u03B9 \u03B7 \u03C7\u03C1\u03AE\u03C3\u03B7",
     serviceDetails: "\u039B\u03B5\u03C0\u03C4\u03BF\u03BC\u03AD\u03C1\u03B5\u03B9\u03B5\u03C2 \u03C5\u03C0\u03B7\u03C1\u03B5\u03C3\u03AF\u03B1\u03C2",
+    otherServices: "\u0386\u03BB\u03BB\u03B5\u03C2 \u03C5\u03C0\u03B7\u03C1\u03B5\u03C3\u03AF\u03B5\u03C2",
     close: "\u039A\u03BB\u03B5\u03AF\u03C3\u03B9\u03BC\u03BF",
     yes: "\u039D\u03B1\u03B9",
     no: "\u038C\u03C7\u03B9",
@@ -21719,6 +21802,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Tundlikke isikuandmeid kasutatakse ainult siis, kui lubate seda siin. Saate seda igal ajal muuta.",
     allowSensitiveUseToggleLabel: "Luba kasutamine",
     serviceDetails: "Teenuse \xFCksikasjad",
+    otherServices: "Muud teenused",
     close: "Sulge",
     yes: "Jah",
     no: "Ei",
@@ -21831,6 +21915,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Datu pertsonal sentikorrak hemen baimentzen badituzu soilik erabiltzen dira. Hori edozein unetan alda dezakezu.",
     allowSensitiveUseToggleLabel: "Erabilera baimendu",
     serviceDetails: "Zerbitzuaren xehetasunak",
+    otherServices: "Beste zerbitzuak",
     close: "Itxi",
     yes: "Bai",
     no: "Ez",
@@ -21943,6 +22028,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Arkaluonteisia henkil\xF6tietoja k\xE4ytet\xE4\xE4n vain, jos sallit sen t\xE4ss\xE4. Voit muuttaa t\xE4t\xE4 milloin tahansa.",
     allowSensitiveUseToggleLabel: "Salli k\xE4ytt\xF6",
     serviceDetails: "Palvelun tiedot",
+    otherServices: "Muut palvelut",
     close: "Sulje",
     yes: "Kyll\xE4",
     no: "Ei",
@@ -22055,6 +22141,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Ginagamit lamang ang sensitibong personal na impormasyon kung papayagan mo ito rito. Maaari mo itong baguhin anumang oras.",
     allowSensitiveUseToggleLabel: "Payagan ang paggamit",
     serviceDetails: "Mga detalye ng serbisyo",
+    otherServices: "Iba pang serbisyo",
     close: "Isara",
     yes: "Oo",
     no: "Hindi",
@@ -22167,6 +22254,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "A informaci\xF3n persoal sensible s\xF3 se usa se o permites aqu\xED. Podes cambiar esta opci\xF3n en calquera momento.",
     allowSensitiveUseToggleLabel: "Permitir o uso",
     serviceDetails: "Detalles do servizo",
+    otherServices: "Outros servizos",
     close: "Pechar",
     yes: "Si",
     no: "Non",
@@ -22279,6 +22367,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "\u05D1\u05DE\u05D9\u05D3\u05E2 \u05D4\u05D0\u05D9\u05E9\u05D9 \u05D4\u05E8\u05D2\u05D9\u05E9 \u05E0\u05E2\u05E9\u05D4 \u05E9\u05D9\u05DE\u05D5\u05E9 \u05E8\u05E7 \u05D0\u05DD \u05EA\u05D0\u05E4\u05E9\u05E8 \u05D6\u05D0\u05EA \u05DB\u05D0\u05DF. \u05E0\u05D9\u05EA\u05DF \u05DC\u05E9\u05E0\u05D5\u05EA \u05D6\u05D0\u05EA \u05D1\u05DB\u05DC \u05E2\u05EA.",
     allowSensitiveUseToggleLabel: "\u05DC\u05D0\u05E4\u05E9\u05E8 \u05E9\u05D9\u05DE\u05D5\u05E9",
     serviceDetails: "\u05E4\u05E8\u05D8\u05D9 \u05D4\u05E9\u05D9\u05E8\u05D5\u05EA",
+    otherServices: "\u05E9\u05D9\u05E8\u05D5\u05EA\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9\u05DD",
     close: "\u05E1\u05D2\u05D9\u05E8\u05D4",
     yes: "\u05DB\u05DF",
     no: "\u05DC\u05D0",
@@ -22391,6 +22480,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "\u0938\u0902\u0935\u0947\u0926\u0928\u0936\u0940\u0932 \u0935\u094D\u092F\u0915\u094D\u0924\u093F\u0917\u0924 \u091C\u093E\u0928\u0915\u093E\u0930\u0940 \u0915\u093E \u0907\u0938\u094D\u0924\u0947\u092E\u093E\u0932 \u0915\u0947\u0935\u0932 \u0924\u092D\u0940 \u0915\u093F\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948 \u091C\u092C \u0906\u092A \u092F\u0939\u093E\u0902 \u0907\u0938\u0915\u0940 \u0905\u0928\u0941\u092E\u0924\u093F \u0926\u0947\u0924\u0947 \u0939\u0948\u0902\u0964 \u0906\u092A \u0907\u0938\u0947 \u0915\u092D\u0940 \u092D\u0940 \u092C\u0926\u0932 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964",
     allowSensitiveUseToggleLabel: "\u0907\u0938\u094D\u0924\u0947\u092E\u093E\u0932 \u0915\u0940 \u0905\u0928\u0941\u092E\u0924\u093F \u0926\u0947\u0902",
     serviceDetails: "\u0938\u0947\u0935\u093E \u0915\u093E \u0935\u093F\u0935\u0930\u0923",
+    otherServices: "\u0905\u0928\u094D\u092F \u0938\u0947\u0935\u093E\u090F\u0901",
     close: "\u092C\u0902\u0926 \u0915\u0930\u0947\u0902",
     yes: "\u0939\u093E\u0901",
     no: "\u0928\u0939\u0940\u0902",
@@ -22503,6 +22593,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Osjetljivi osobni podaci upotrebljavaju se samo ako to ovdje dopustite. To mo\u017Eete promijeniti u bilo kojem trenutku.",
     allowSensitiveUseToggleLabel: "Dopusti uporabu",
     serviceDetails: "Pojedinosti o usluzi",
+    otherServices: "Ostale usluge",
     close: "Zatvori",
     yes: "Da",
     no: "Ne",
@@ -22615,6 +22706,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Az \xE9rz\xE9keny szem\xE9lyes adatokat csak akkor haszn\xE1ljuk, ha ezt itt enged\xE9lyezi. Ezt b\xE1rmikor megv\xE1ltoztathatja.",
     allowSensitiveUseToggleLabel: "Haszn\xE1lat enged\xE9lyez\xE9se",
     serviceDetails: "A szolg\xE1ltat\xE1s r\xE9szletei",
+    otherServices: "Egy\xE9b szolg\xE1ltat\xE1sok",
     close: "Bez\xE1r\xE1s",
     yes: "Igen",
     no: "Nem",
@@ -22727,6 +22819,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Data pribadi sensitif hanya digunakan jika Anda mengizinkannya di sini. Anda dapat mengubahnya kapan saja.",
     allowSensitiveUseToggleLabel: "Izinkan penggunaan",
     serviceDetails: "Detail layanan",
+    otherServices: "Layanan lainnya",
     close: "Tutup",
     yes: "Ya",
     no: "Tidak",
@@ -22839,6 +22932,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Vi\xF0kv\xE6mar pers\xF3nuuppl\xFDsingar eru a\xF0eins nota\xF0ar ef \xFE\xFA leyfir \xFEa\xF0 h\xE9r. \xDE\xFA getur breytt \xFEessu hven\xE6r sem er.",
     allowSensitiveUseToggleLabel: "Leyfa notkun",
     serviceDetails: "Uppl\xFDsingar um \xFEj\xF3nustu",
+    otherServices: "\xD6nnur \xFEj\xF3nusta",
     close: "Loka",
     yes: "J\xE1",
     no: "Nei",
@@ -22951,6 +23045,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "\u6A5F\u5FAE\u306A\u500B\u4EBA\u60C5\u5831\u306F\u3001\u3053\u3053\u3067\u8A31\u53EF\u3057\u305F\u5834\u5408\u306B\u306E\u307F\u4F7F\u7528\u3055\u308C\u307E\u3059\u3002\u3044\u3064\u3067\u3082\u5909\u66F4\u3067\u304D\u307E\u3059\u3002",
     allowSensitiveUseToggleLabel: "\u4F7F\u7528\u3092\u8A31\u53EF",
     serviceDetails: "\u30B5\u30FC\u30D3\u30B9\u306E\u8A73\u7D30",
+    otherServices: "\u305D\u306E\u4ED6\u306E\u30B5\u30FC\u30D3\u30B9",
     close: "\u9589\u3058\u308B",
     yes: "\u306F\u3044",
     no: "\u3044\u3044\u3048",
@@ -23063,6 +23158,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "\u10E1\u10D4\u10DC\u10E1\u10D8\u10E2\u10D8\u10E3\u10E0\u10D8 \u10DE\u10D4\u10E0\u10E1\u10DD\u10DC\u10D0\u10DA\u10E3\u10E0\u10D8 \u10D8\u10DC\u10E4\u10DD\u10E0\u10DB\u10D0\u10EA\u10D8\u10D0 \u10D2\u10D0\u10DB\u10DD\u10D8\u10E7\u10D4\u10DC\u10D4\u10D1\u10D0 \u10DB\u10EE\u10DD\u10DA\u10DD\u10D3 \u10DB\u10D0\u10E8\u10D8\u10DC, \u10D7\u10E3 \u10D0\u10DB\u10D0\u10E1 \u10D0\u10E5 \u10D3\u10D0\u10E3\u10E8\u10D5\u10D4\u10D1\u10D7. \u10D0\u10DB\u10D8\u10E1 \u10E8\u10D4\u10EA\u10D5\u10DA\u10D0 \u10DC\u10D4\u10D1\u10D8\u10E1\u10DB\u10D8\u10D4\u10E0 \u10D3\u10E0\u10DD\u10E1 \u10E8\u10D4\u10D2\u10D8\u10EB\u10DA\u10D8\u10D0\u10D7.",
     allowSensitiveUseToggleLabel: "\u10D2\u10D0\u10DB\u10DD\u10E7\u10D4\u10DC\u10D4\u10D1\u10D8\u10E1 \u10D3\u10D0\u10E8\u10D5\u10D4\u10D1\u10D0",
     serviceDetails: "\u10DB\u10DD\u10DB\u10E1\u10D0\u10EE\u10E3\u10E0\u10D4\u10D1\u10D8\u10E1 \u10D3\u10D4\u10E2\u10D0\u10DA\u10D4\u10D1\u10D8",
+    otherServices: "\u10E1\u10EE\u10D5\u10D0 \u10DB\u10DD\u10DB\u10E1\u10D0\u10EE\u10E3\u10E0\u10D4\u10D1\u10D0",
     close: "\u10D3\u10D0\u10EE\u10E3\u10E0\u10D5\u10D0",
     yes: "\u10D3\u10D8\u10D0\u10EE",
     no: "\u10D0\u10E0\u10D0",
@@ -23175,6 +23271,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "\uBBFC\uAC10\uD55C \uAC1C\uC778\uC815\uBCF4\uB294 \uC5EC\uAE30\uC5D0\uC11C \uD5C8\uC6A9\uD55C \uACBD\uC6B0\uC5D0\uB9CC \uC0AC\uC6A9\uB429\uB2C8\uB2E4. \uC5B8\uC81C\uB4E0\uC9C0 \uBCC0\uACBD\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
     allowSensitiveUseToggleLabel: "\uC0AC\uC6A9 \uD5C8\uC6A9",
     serviceDetails: "\uC11C\uBE44\uC2A4 \uC138\uBD80 \uC815\uBCF4",
+    otherServices: "\uAE30\uD0C0 \uC11C\uBE44\uC2A4",
     close: "\uB2EB\uAE30",
     yes: "\uC608",
     no: "\uC544\uB2C8\uC694",
@@ -23287,6 +23384,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Jautr\u016Bs asmens duomenys naudojami tik tuo atveju, jei tai leid\u017Eiate \u010Dia. \u0160\u012F pasirinkim\u0105 galite bet kada pakeisti.",
     allowSensitiveUseToggleLabel: "Leisti naudoti",
     serviceDetails: "Paslaugos informacija",
+    otherServices: "Kitos paslaugos",
     close: "U\u017Edaryti",
     yes: "Taip",
     no: "Ne",
@@ -23399,6 +23497,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Sensit\u012Bvie personas dati tiek izmantoti tikai tad, ja j\u016Bs to at\u013Caujat \u0161eit. \u0160o izv\u0113li varat main\u012Bt jebkur\u0101 laik\u0101.",
     allowSensitiveUseToggleLabel: "At\u013Caut izmanto\u0161anu",
     serviceDetails: "Pakalpojuma inform\u0101cija",
+    otherServices: "Citi pakalpojumi",
     close: "Aizv\u0113rt",
     yes: "J\u0101",
     no: "N\u0113",
@@ -23511,6 +23610,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "\u0427\u0443\u0432\u0441\u0442\u0432\u0438\u0442\u0435\u043B\u043D\u0438\u0442\u0435 \u043B\u0438\u0447\u043D\u0438 \u043F\u043E\u0434\u0430\u0442\u043E\u0446\u0438 \u0441\u0435 \u043A\u043E\u0440\u0438\u0441\u0442\u0430\u0442 \u0441\u0430\u043C\u043E \u0430\u043A\u043E \u0433\u043E \u0434\u043E\u0437\u0432\u043E\u043B\u0438\u0442\u0435 \u0442\u043E\u0430 \u0442\u0443\u043A\u0430. \u041E\u0432\u043E\u0458 \u0438\u0437\u0431\u043E\u0440 \u043C\u043E\u0436\u0435\u0442\u0435 \u0434\u0430 \u0433\u043E \u043F\u0440\u043E\u043C\u0435\u043D\u0438\u0442\u0435 \u0432\u043E \u0441\u0435\u043A\u043E\u0435 \u0432\u0440\u0435\u043C\u0435.",
     allowSensitiveUseToggleLabel: "\u0414\u043E\u0437\u0432\u043E\u043B\u0438 \u0443\u043F\u043E\u0442\u0440\u0435\u0431\u0430",
     serviceDetails: "\u0414\u0435\u0442\u0430\u043B\u0438 \u0437\u0430 \u0443\u0441\u043B\u0443\u0433\u0430\u0442\u0430",
+    otherServices: "\u0414\u0440\u0443\u0433\u0438 \u0443\u0441\u043B\u0443\u0433\u0438",
     close: "\u0417\u0430\u0442\u0432\u043E\u0440\u0438",
     yes: "\u0414\u0430",
     no: "\u041D\u0435",
@@ -23623,6 +23723,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Maklumat peribadi sensitif hanya digunakan jika anda membenarkannya di sini. Anda boleh menukar pilihan ini pada bila-bila masa.",
     allowSensitiveUseToggleLabel: "Benarkan penggunaan",
     serviceDetails: "Butiran perkhidmatan",
+    otherServices: "Perkhidmatan lain",
     close: "Tutup",
     yes: "Ya",
     no: "Tidak",
@@ -23735,6 +23836,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "L-informazzjoni personali sensittiva tintu\u017Ca biss jekk t\u0127alli dan hawnhekk. Tista\u2019 tibdel din l-g\u0127a\u017Cla fi kwalunkwe \u0127in.",
     allowSensitiveUseToggleLabel: "\u0126alli l-u\u017Cu",
     serviceDetails: "Dettalji tas-servizz",
+    otherServices: "Servizzi o\u0127ra",
     close: "Ag\u0127laq",
     yes: "Iva",
     no: "Le",
@@ -23847,6 +23949,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Gevoelige persoonsgegevens worden alleen gebruikt als u dit hier toestaat. U kunt dit op elk moment wijzigen.",
     allowSensitiveUseToggleLabel: "Gebruik toestaan",
     serviceDetails: "Servicedetails",
+    otherServices: "Overige diensten",
     close: "Sluiten",
     yes: "Ja",
     no: "Nee",
@@ -23959,6 +24062,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Sensitive personopplysninger brukes bare hvis du tillater det her. Du kan endre dette n\xE5r som helst.",
     allowSensitiveUseToggleLabel: "Tillat bruk",
     serviceDetails: "Tjenestedetaljer",
+    otherServices: "Andre tjenester",
     close: "Lukk",
     yes: "Ja",
     no: "Nei",
@@ -24071,6 +24175,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Wra\u017Cliwe dane osobowe s\u0105 wykorzystywane tylko wtedy, gdy zezwolisz na to tutaj. Mo\u017Cesz zmieni\u0107 t\u0119 decyzj\u0119 w dowolnym momencie.",
     allowSensitiveUseToggleLabel: "Zezw\xF3l na wykorzystanie",
     serviceDetails: "Szczeg\xF3\u0142y us\u0142ugi",
+    otherServices: "Inne us\u0142ugi",
     close: "Zamknij",
     yes: "Tak",
     no: "Nie",
@@ -24183,6 +24288,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Os dados pessoais sens\xEDveis s\xE3o usados somente se voc\xEA permitir aqui. Voc\xEA pode alterar essa escolha a qualquer momento.",
     allowSensitiveUseToggleLabel: "Permitir utiliza\xE7\xE3o",
     serviceDetails: "Detalhes do servi\xE7o",
+    otherServices: "Outros servi\xE7os",
     close: "Fechar",
     yes: "Sim",
     no: "N\xE3o",
@@ -24295,6 +24401,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Os dados pessoais sens\xEDveis s\xE3o utilizados apenas se o permitir aqui. Pode alterar esta op\xE7\xE3o a qualquer momento.",
     allowSensitiveUseToggleLabel: "Permitir utiliza\xE7\xE3o",
     serviceDetails: "Detalhes do servi\xE7o",
+    otherServices: "Outros servi\xE7os",
     close: "Fechar",
     yes: "Sim",
     no: "N\xE3o",
@@ -24407,6 +24514,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Informa\u021Biile personale sensibile sunt utilizate numai dac\u0103 permite\u021Bi acest lucru aici. Pute\u021Bi schimba aceast\u0103 op\u021Biune oric\xE2nd.",
     allowSensitiveUseToggleLabel: "Permite utilizarea",
     serviceDetails: "Detalii despre serviciu",
+    otherServices: "Alte servicii",
     close: "\xCEnchide\u021Bi",
     yes: "Da",
     no: "Nu",
@@ -24519,6 +24627,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "\u0427\u0443\u0432\u0441\u0442\u0432\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u044E\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0432 \u0442\u043E\u043C \u0441\u043B\u0443\u0447\u0430\u0435, \u0435\u0441\u043B\u0438 \u0432\u044B \u0440\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u044D\u0442\u043E \u0437\u0434\u0435\u0441\u044C. \u0412\u044B \u043C\u043E\u0436\u0435\u0442\u0435 \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u044D\u0442\u043E \u0432 \u043B\u044E\u0431\u043E\u0435 \u0432\u0440\u0435\u043C\u044F.",
     allowSensitiveUseToggleLabel: "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u043D\u0438\u0435",
     serviceDetails: "\u0421\u0432\u0435\u0434\u0435\u043D\u0438\u044F \u043E \u0441\u0435\u0440\u0432\u0438\u0441\u0435",
+    otherServices: "\u0414\u0440\u0443\u0433\u0438\u0435 \u0441\u0435\u0440\u0432\u0438\u0441\u044B",
     close: "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
     yes: "\u0414\u0430",
     no: "\u041D\u0435\u0442",
@@ -24631,6 +24740,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Citliv\xE9 osobn\xE9 \xFAdaje sa pou\u017E\xEDvaj\xFA iba vtedy, ak to tu povol\xEDte. T\xFAto vo\u013Ebu m\xF4\u017Eete kedyko\u013Evek zmeni\u0165.",
     allowSensitiveUseToggleLabel: "Povoli\u0165 pou\u017Eitie",
     serviceDetails: "Podrobnosti o slu\u017Ebe",
+    otherServices: "Ostatn\xE9 slu\u017Eby",
     close: "Zavrie\u0165",
     yes: "\xC1no",
     no: "Nie",
@@ -24743,6 +24853,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Ob\u010Dutljivi osebni podatki se uporabljajo samo, \u010De to dovolite tukaj. To izbiro lahko kadar koli spremenite.",
     allowSensitiveUseToggleLabel: "Dovoli uporabo",
     serviceDetails: "Podrobnosti storitve",
+    otherServices: "Druge storitve",
     close: "Zapri",
     yes: "Da",
     no: "Ne",
@@ -24855,6 +24966,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "T\xEB dh\xEBnat personale t\xEB ndjeshme p\xEBrdoren vet\xEBm n\xEBse e lejoni k\xEBtu. Mund ta ndryshoni k\xEBt\xEB n\xEB \xE7do koh\xEB.",
     allowSensitiveUseToggleLabel: "Lejo p\xEBrdorimin",
     serviceDetails: "Holl\xEBsit\xEB e sh\xEBrbimit",
+    otherServices: "Sh\xEBrbime t\xEB tjera",
     close: "Mbyll",
     yes: "Po",
     no: "Jo",
@@ -24967,6 +25079,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "\u041E\u0441\u0435\u0442\u0459\u0438\u0432\u0438 \u043B\u0438\u0447\u043D\u0438 \u043F\u043E\u0434\u0430\u0446\u0438 \u0441\u0435 \u043A\u043E\u0440\u0438\u0441\u0442\u0435 \u0441\u0430\u043C\u043E \u0430\u043A\u043E \u0442\u043E \u043E\u0432\u0434\u0435 \u0434\u043E\u0437\u0432\u043E\u043B\u0438\u0442\u0435. \u041E\u0432\u043E \u043C\u043E\u0436\u0435\u0442\u0435 \u0434\u0430 \u043F\u0440\u043E\u043C\u0435\u043D\u0438\u0442\u0435 \u0443 \u0431\u0438\u043B\u043E \u043A\u043E\u043C \u0442\u0440\u0435\u043D\u0443\u0442\u043A\u0443.",
     allowSensitiveUseToggleLabel: "\u0414\u043E\u0437\u0432\u043E\u043B\u0438 \u0443\u043F\u043E\u0442\u0440\u0435\u0431\u0443",
     serviceDetails: "\u0414\u0435\u0442\u0430\u0459\u0438 \u0443\u0441\u043B\u0443\u0433\u0435",
+    otherServices: "\u0414\u0440\u0443\u0433\u0435 \u0443\u0441\u043B\u0443\u0433\u0435",
     close: "\u0417\u0430\u0442\u0432\u043E\u0440\u0438",
     yes: "\u0414\u0430",
     no: "\u041D\u0435",
@@ -25079,6 +25192,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Osetljivi li\u010Dni podaci se koriste samo ako to ovde dozvolite. Ovo mo\u017Eete da promenite u bilo kom trenutku.",
     allowSensitiveUseToggleLabel: "Dozvoli upotrebu",
     serviceDetails: "Detalji usluge",
+    otherServices: "Druge usluge",
     close: "Zatvori",
     yes: "Da",
     no: "Ne",
@@ -25191,6 +25305,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "K\xE4nsliga personuppgifter anv\xE4nds endast om du till\xE5ter det h\xE4r. Du kan \xE4ndra detta n\xE4r som helst.",
     allowSensitiveUseToggleLabel: "Till\xE5t anv\xE4ndning",
     serviceDetails: "Tj\xE4nsteinformation",
+    otherServices: "\xD6vriga tj\xE4nster",
     close: "St\xE4ng",
     yes: "Ja",
     no: "Nej",
@@ -25303,6 +25418,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Taarifa nyeti za kibinafsi hutumiwa tu ikiwa utaruhusu matumizi yake hapa. Unaweza kubadilisha hili wakati wowote.",
     allowSensitiveUseToggleLabel: "Ruhusu matumizi",
     serviceDetails: "Maelezo ya huduma",
+    otherServices: "Huduma nyingine",
     close: "Funga",
     yes: "Ndiyo",
     no: "Hapana",
@@ -25415,6 +25531,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E2A\u0E48\u0E27\u0E19\u0E1A\u0E38\u0E04\u0E04\u0E25\u0E17\u0E35\u0E48\u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E2D\u0E48\u0E2D\u0E19\u0E44\u0E2B\u0E27\u0E08\u0E30\u0E16\u0E39\u0E01\u0E43\u0E0A\u0E49\u0E01\u0E47\u0E15\u0E48\u0E2D\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E04\u0E38\u0E13\u0E2D\u0E19\u0E38\u0E0D\u0E32\u0E15\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48 \u0E04\u0E38\u0E13\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E41\u0E1B\u0E25\u0E07\u0E44\u0E14\u0E49\u0E17\u0E38\u0E01\u0E40\u0E21\u0E37\u0E48\u0E2D",
     allowSensitiveUseToggleLabel: "\u0E2D\u0E19\u0E38\u0E0D\u0E32\u0E15\u0E43\u0E2B\u0E49\u0E43\u0E0A\u0E49",
     serviceDetails: "\u0E23\u0E32\u0E22\u0E25\u0E30\u0E40\u0E2D\u0E35\u0E22\u0E14\u0E1A\u0E23\u0E34\u0E01\u0E32\u0E23",
+    otherServices: "\u0E1A\u0E23\u0E34\u0E01\u0E32\u0E23\u0E2D\u0E37\u0E48\u0E19 \u0E46",
     close: "\u0E1B\u0E34\u0E14",
     yes: "\u0E43\u0E0A\u0E48",
     no: "\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48",
@@ -25527,6 +25644,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Hassas ki\u015Fisel veriler yaln\u0131zca burada izin vermeniz durumunda kullan\u0131l\u0131r. Bunu istedi\u011Finiz zaman de\u011Fi\u015Ftirebilirsiniz.",
     allowSensitiveUseToggleLabel: "Kullan\u0131ma izin ver",
     serviceDetails: "Hizmet ayr\u0131nt\u0131lar\u0131",
+    otherServices: "Di\u011Fer hizmetler",
     close: "Kapat",
     yes: "Evet",
     no: "Hay\u0131r",
@@ -25639,6 +25757,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "\u0427\u0443\u0442\u043B\u0438\u0432\u0456 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0456 \u0434\u0430\u043D\u0456 \u0432\u0438\u043A\u043E\u0440\u0438\u0441\u0442\u043E\u0432\u0443\u044E\u0442\u044C\u0441\u044F \u043B\u0438\u0448\u0435 \u0432 \u0440\u0430\u0437\u0456, \u044F\u043A\u0449\u043E \u0432\u0438 \u0434\u043E\u0437\u0432\u043E\u043B\u0438\u0442\u0435 \u0446\u0435 \u0442\u0443\u0442. \u0412\u0438 \u043C\u043E\u0436\u0435\u0442\u0435 \u0437\u043C\u0456\u043D\u0438\u0442\u0438 \u0446\u0435 \u0431\u0443\u0434\u044C-\u043A\u043E\u043B\u0438.",
     allowSensitiveUseToggleLabel: "\u0414\u043E\u0437\u0432\u043E\u043B\u0438\u0442\u0438 \u0432\u0438\u043A\u043E\u0440\u0438\u0441\u0442\u0430\u043D\u043D\u044F",
     serviceDetails: "\u0412\u0456\u0434\u043E\u043C\u043E\u0441\u0442\u0456 \u043F\u0440\u043E \u0441\u0435\u0440\u0432\u0456\u0441",
+    otherServices: "\u0406\u043D\u0448\u0456 \u0441\u0435\u0440\u0432\u0456\u0441\u0438",
     close: "\u0417\u0430\u043A\u0440\u0438\u0442\u0438",
     yes: "\u0422\u0430\u043A",
     no: "\u041D\u0456",
@@ -25751,6 +25870,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "Th\xF4ng tin c\xE1 nh\xE2n nh\u1EA1y c\u1EA3m ch\u1EC9 \u0111\u01B0\u1EE3c s\u1EED d\u1EE5ng n\u1EBFu b\u1EA1n cho ph\xE9p t\u1EA1i \u0111\xE2y. B\u1EA1n c\xF3 th\u1EC3 thay \u0111\u1ED5i l\u1EF1a ch\u1ECDn n\xE0y b\u1EA5t c\u1EE9 l\xFAc n\xE0o.",
     allowSensitiveUseToggleLabel: "Cho ph\xE9p s\u1EED d\u1EE5ng",
     serviceDetails: "Chi ti\u1EBFt d\u1ECBch v\u1EE5",
+    otherServices: "D\u1ECBch v\u1EE5 kh\xE1c",
     close: "\u0110\xF3ng",
     yes: "C\xF3",
     no: "Kh\xF4ng",
@@ -25863,6 +25983,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "\u4EC5\u5F53\u60A8\u5728\u6B64\u5904\u5141\u8BB8\u65F6\uFF0C\u624D\u4F1A\u4F7F\u7528\u654F\u611F\u4E2A\u4EBA\u4FE1\u606F\u3002\u60A8\u53EF\u4EE5\u968F\u65F6\u66F4\u6539\u6B64\u8BBE\u7F6E\u3002",
     allowSensitiveUseToggleLabel: "\u5141\u8BB8\u4F7F\u7528",
     serviceDetails: "\u670D\u52A1\u8BE6\u60C5",
+    otherServices: "\u5176\u4ED6\u670D\u52A1",
     close: "\u5173\u95ED",
     yes: "\u662F",
     no: "\u5426",
@@ -25975,6 +26096,7 @@ var ADDITIONAL_CMP_TEMPLATE_LABELS = {
     allowSensitiveUseDescription: "\u53EA\u6709\u5728\u60A8\u65BC\u6B64\u8655\u5141\u8A31\u5F8C\uFF0C\u624D\u6703\u4F7F\u7528\u654F\u611F\u500B\u4EBA\u8CC7\u6599\u3002\u60A8\u53EF\u4EE5\u96A8\u6642\u8B8A\u66F4\u6B64\u8A2D\u5B9A\u3002",
     allowSensitiveUseToggleLabel: "\u5141\u8A31\u4F7F\u7528",
     serviceDetails: "\u670D\u52D9\u8A73\u60C5",
+    otherServices: "\u5176\u4ED6\u670D\u52D9",
     close: "\u95DC\u9589",
     yes: "\u662F",
     no: "\u5426",
@@ -26090,6 +26212,7 @@ var CMP_TEMPLATE_LABELS_EN = {
   allowSensitiveUseDescription: "Sensitive personal information is used only if you allow it here. You can change this at any time.",
   allowSensitiveUseToggleLabel: "Allow use",
   serviceDetails: "Service details",
+  otherServices: "Other services",
   close: "Close",
   yes: "Yes",
   no: "No",
@@ -26202,6 +26325,7 @@ var CMP_TEMPLATE_LABELS_DE = {
   allowSensitiveUseDescription: "Sensible personenbezogene Daten werden nur verwendet, wenn die Verwendung hier erlaubt wird. Die Erlaubnis l\xE4sst sich jederzeit zur\xFCcknehmen.",
   allowSensitiveUseToggleLabel: "Verwendung erlauben",
   serviceDetails: "Dienstdetails",
+  otherServices: "Weitere Dienste",
   close: "Schlie\xDFen",
   yes: "Ja",
   no: "Nein",
@@ -26314,6 +26438,7 @@ var CMP_TEMPLATE_LABELS_AR = {
   allowSensitiveUseDescription: "\u0644\u0627 \u062A\u064F\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0627\u0644\u0634\u062E\u0635\u064A\u0629 \u0627\u0644\u062D\u0633\u0627\u0633\u0629 \u0625\u0644\u0627 \u0625\u0630\u0627 \u0633\u0645\u062D\u062A \u0628\u0630\u0644\u0643 \u0647\u0646\u0627. \u064A\u0645\u0643\u0646\u0643 \u062A\u063A\u064A\u064A\u0631 \u0630\u0644\u0643 \u0641\u064A \u0623\u064A \u0648\u0642\u062A.",
   allowSensitiveUseToggleLabel: "\u0627\u0644\u0633\u0645\u0627\u062D \u0628\u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645",
   serviceDetails: "\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062E\u062F\u0645\u0629",
+  otherServices: "\u062E\u062F\u0645\u0627\u062A \u0623\u062E\u0631\u0649",
   close: "\u0625\u063A\u0644\u0627\u0642",
   yes: "\u0646\u0639\u0645",
   no: "\u0644\u0627",
@@ -26426,6 +26551,7 @@ var CMP_TEMPLATE_LABELS_LA = {
   allowSensitiveUseDescription: "Informationes personales sensibiles tantum adhibentur, si hic permittis. Hoc quolibet tempore mutare potes.",
   allowSensitiveUseToggleLabel: "Permitte usum",
   serviceDetails: "Singula servitii",
+  otherServices: "Alia servitia",
   close: "Claude",
   yes: "Ita",
   no: "Non",
@@ -26538,6 +26664,7 @@ var CMP_TEMPLATE_LABELS_FR = {
   allowSensitiveUseDescription: "Les informations personnelles sensibles ne sont utilis\xE9es que si vous l\u2019autorisez ici. Vous pouvez modifier ce choix \xE0 tout moment.",
   allowSensitiveUseToggleLabel: "Autoriser l\u2019utilisation",
   serviceDetails: "D\xE9tails du service",
+  otherServices: "Autres services",
   close: "Fermer",
   yes: "Oui",
   no: "Non",
@@ -26650,6 +26777,7 @@ var CMP_TEMPLATE_LABELS_ES = {
   allowSensitiveUseDescription: "La informaci\xF3n personal sensible solo se usa si lo permites aqu\xED. Puedes cambiarlo en cualquier momento.",
   allowSensitiveUseToggleLabel: "Permitir el uso",
   serviceDetails: "Detalles del servicio",
+  otherServices: "Otros servicios",
   close: "Cerrar",
   yes: "S\xED",
   no: "No",
@@ -26762,6 +26890,7 @@ var CMP_TEMPLATE_LABELS_IT = {
   allowSensitiveUseDescription: "Le informazioni personali sensibili vengono usate solo se lo consenti qui. Puoi modificare la scelta in qualsiasi momento.",
   allowSensitiveUseToggleLabel: "Consenti l\u2019uso",
   serviceDetails: "Dettagli del servizio",
+  otherServices: "Altri servizi",
   close: "Chiudi",
   yes: "S\xEC",
   no: "No",
@@ -26852,7 +26981,8 @@ var LATER_DESIGN_LABEL_KEYS = [
   "knownMinors",
   "allowSensitiveUseName",
   "allowSensitiveUseDescription",
-  "allowSensitiveUseToggleLabel"
+  "allowSensitiveUseToggleLabel",
+  "otherServices"
 ];
 var storageRuntimeDefaultKeys = /* @__PURE__ */ new Set([
   ...CMP_STORAGE_RUNTIME_DEFAULT_KEYS,
@@ -26877,6 +27007,127 @@ function resolveCmpTriggerLabel(locale, authored) {
   if (typeof authored === "string" && authored.trim() !== "")
     return authored;
   return locale.split("-")[0] === "de" ? "Cookie-Einstellungen" : "Cookie Settings";
+}
+
+// ../../shared/dist/escape-html.js
+var HTML_ESCAPES = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+};
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, (character) => HTML_ESCAPES[character] ?? character);
+}
+
+// ../../shared/dist/preview-storefront.js
+var previewEnglish = {
+  "simp.sampleCollection": "Designed with intention",
+  "simp.sampleHeading": "Room for what matters.",
+  "simp.sampleBody": "Lasting forms. Natural materials. Objects for a considered home."
+};
+var shopEnglish = {
+  sampleShop: "Northline",
+  sampleNav: "Collection \xB7 Studio \xB7 Contact"
+};
+var PREVIEW_STOREFRONT_BACKGROUND = "#f3f0e9";
+var previewStorefrontStyles = `
+    [data-preview-storefront] {
+        container: preview-storefront / inline-size;
+        color: var(--1consent-preview-sample-text, #111);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        line-height: 1.5;
+    }
+    [data-preview-storefront], [data-preview-storefront] * { box-sizing: border-box; }
+    [data-preview-storefront] :is(h1, p) { margin: 0; }
+    [data-preview-storefront] .sample-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem 1.5rem;
+        flex-wrap: wrap;
+        padding: .9rem clamp(1rem, 4cqw, 2.25rem);
+        border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    }
+    [data-preview-storefront] :is(.sample-brand, .sample-eyebrow) {
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .16em;
+    }
+    [data-preview-storefront] .sample-nav { font-size: .8125rem; }
+    [data-preview-northline] .sample-nav {
+        font-size: .75rem;
+        letter-spacing: .07em;
+        text-transform: uppercase;
+    }
+    [data-preview-storefront] .sample-main { padding: clamp(1rem, 4cqw, 2.25rem); }
+    [data-preview-northline] .sample-main { padding: clamp(1rem, 5cqw, 3.5rem); }
+    [data-preview-storefront] .sample-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr);
+        align-items: center;
+        gap: clamp(1rem, 4cqw, 3.25rem);
+        max-width: 68.75rem;
+        margin: 0 auto;
+    }
+    [data-preview-storefront] .sample-eyebrow { font-size: .75rem; }
+    [data-preview-storefront] .sample-hero h1 {
+        margin: .625rem 0;
+        font: normal clamp(2rem, 5.3cqw, 4.25rem) / 1.04 Georgia, serif;
+        letter-spacing: -.043em;
+        text-wrap: balance;
+    }
+    [data-preview-storefront] .sample-art svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 21rem;
+        margin: 0 auto;
+    }
+    @container preview-storefront (max-width: 38rem) {
+        [data-preview-storefront] .sample-hero { grid-template-columns: 1fr; }
+        [data-preview-storefront] .sample-hero h1 { font-size: clamp(2rem, 11cqw, 2.75rem); }
+        [data-preview-storefront] .sample-art svg { max-height: 15.125rem; }
+        [data-preview-northline] .sample-nav {
+            display: none;
+        }
+    }
+`;
+function renderPreviewStorefront(previewText = (key) => previewEnglish[key], shopText = (key) => shopEnglish[key], contentElement = "main") {
+  return `
+    <div class="page-content" data-preview-storefront data-preview-northline>
+        <header class="sample-header">
+            <span class="sample-brand">${escapeHtml(shopText("sampleShop"))}</span>
+            <span class="sample-nav">${escapeHtml(shopText("sampleNav"))}</span>
+        </header>
+        <${contentElement} class="sample-main">
+            <section class="sample-hero">
+                <div>
+                    <p class="sample-eyebrow">${escapeHtml(previewText("simp.sampleCollection"))}</p>
+                    <h1>${escapeHtml(previewText("simp.sampleHeading"))}</h1>
+                    <p>${escapeHtml(previewText("simp.sampleBody"))}</p>
+                </div>
+                <div class="sample-art" aria-hidden="true">
+                    <svg viewBox="0 0 500 400" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="500" height="400" fill="#dddccc"/>
+                        <rect x="330" y="0" width="170" height="400" fill="#cacbb9"/>
+                        <path d="M0 326L500 220V400H0Z" fill="#bfc2ac"/>
+                        <path d="M36 0H126V287L36 308Z" fill="#ecebdd"/>
+                        <path d="M44 0H50V306L44 308ZM84 0H90V296L84 297Z" fill="#d0d1c0"/>
+                        <ellipse cx="278" cy="350" rx="135" ry="19" fill="#acb298"/>
+                        <path d="M195 254V355H214V267M329 254V355H348V267" fill="#6d795d"/>
+                        <path d="M190 220Q190 198 213 198H330Q353 198 353 220V267H190Z" fill="#7e8968"/>
+                        <path d="M197 231V143Q197 126 214 126H326Q343 126 343 143V231" fill="#929c7d"/>
+                        <path d="M218 141H323V216H218Z" fill="#a9b197"/>
+                        <path d="M399 218Q414 205 430 218L443 275H385Z" fill="#a68b6c"/>
+                        <path d="M411 216V150M413 173Q372 153 389 134Q411 139 413 173M412 196Q446 179 444 160Q423 161 412 196" fill="#798369" stroke="#798369" stroke-width="4"/>
+                        <ellipse cx="414" cy="275" rx="29" ry="5" fill="#89785e"/>
+                    </svg>
+                </div>
+            </section>
+        </${contentElement}>
+    </div>`;
 }
 
 // ../../../node_modules/.pnpm/sirv@3.0.2/node_modules/sirv/build.mjs
@@ -27536,6 +27787,7 @@ var BUTTON_EMPHASES = ["equal", "emphasize-accept"];
 var PREFERENCES_CONTROLS = ["filled", "outlined", "link", "none"];
 var TOGGLE_TYPES = ["switch", "checkbox"];
 var CLOSE_MEANS = ["dismiss", "reject"];
+var DETAILS_SPLIT_LAYOUTS = ["split"];
 var APPEARANCE_PARAM = "appearance";
 var AppearanceParamError = class extends Error {
   constructor(detail) {
@@ -27543,30 +27795,30 @@ var AppearanceParamError = class extends Error {
     this.name = "AppearanceParamError";
   }
 };
-function isRecord3(value) {
+function isRecord4(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function assertKnownKeys(value, known, path4) {
+function assertKnownKeys(value, known, path5) {
   const unknown2 = Object.keys(value).filter((key) => !known.includes(key));
   if (unknown2.length > 0) {
     throw new AppearanceParamError(
-      `${path4} has unknown field(s) ${unknown2.map((key) => `"${key}"`).join(", ")}`
+      `${path5} has unknown field(s) ${unknown2.map((key) => `"${key}"`).join(", ")}`
     );
   }
 }
-function oneOf(values, value, path4) {
+function oneOf(values, value, path5) {
   if (value === void 0) return void 0;
   const match = values.find((candidate) => candidate === value);
   if (match === void 0) {
     throw new AppearanceParamError(
-      `${path4} must be one of ${values.map((v) => `"${v}"`).join(", ")}; received ${JSON.stringify(value)}`
+      `${path5} must be one of ${values.map((v) => `"${v}"`).join(", ")}; received ${JSON.stringify(value)}`
     );
   }
   return match;
 }
-function bool(value, path4) {
+function bool(value, path5) {
   if (value === void 0 || typeof value === "boolean") return value;
-  throw new AppearanceParamError(`${path4} must be a boolean; received ${JSON.stringify(value)}`);
+  throw new AppearanceParamError(`${path5} must be a boolean; received ${JSON.stringify(value)}`);
 }
 function definedEntries(entries) {
   const result = {};
@@ -27597,9 +27849,9 @@ var NOTICE_KEYS = [
   "preferencesControl",
   "preferencesDescriptionLink"
 ];
-var DETAILS_KEYS = ["position", "size"];
+var DETAILS_KEYS = ["position", "size", "layout"];
 function parseAppearancePatch(value) {
-  if (!isRecord3(value)) throw new AppearanceParamError("expected a JSON object");
+  if (!isRecord4(value)) throw new AppearanceParamError("expected a JSON object");
   assertKnownKeys(value, PATCH_KEYS, "appearance");
   const patch = definedEntries({
     categoryToggleType: oneOf(TOGGLE_TYPES, value.categoryToggleType, "categoryToggleType"),
@@ -27612,7 +27864,7 @@ function parseAppearancePatch(value) {
   });
   if (value.notice !== void 0) {
     const notice = value.notice;
-    if (!isRecord3(notice)) throw new AppearanceParamError("notice must be an object");
+    if (!isRecord4(notice)) throw new AppearanceParamError("notice must be an object");
     assertKnownKeys(notice, NOTICE_KEYS, "notice");
     patch.notice = definedEntries({
       position: oneOf(NOTICE_POSITIONS, notice.position, "notice.position"),
@@ -27638,11 +27890,12 @@ function parseAppearancePatch(value) {
   }
   if (value.details !== void 0) {
     const details = value.details;
-    if (!isRecord3(details)) throw new AppearanceParamError("details must be an object");
+    if (!isRecord4(details)) throw new AppearanceParamError("details must be an object");
     assertKnownKeys(details, DETAILS_KEYS, "details");
     patch.details = definedEntries({
       position: oneOf(DETAILS_POSITIONS, details.position, "details.position"),
-      size: oneOf(SPACINGS, details.size, "details.size")
+      size: oneOf(SPACINGS, details.size, "details.size"),
+      layout: oneOf(DETAILS_SPLIT_LAYOUTS, details.layout, "details.layout")
     });
   }
   return patch;
@@ -27694,8 +27947,33 @@ function parseColorModeParam(raw) {
 
 // src/compiler.ts
 import fs2 from "node:fs";
+import path from "node:path";
 
 // ../1cl/1cl-compiler/dist/index.js
+var DESIGN_VIEW_SLOTS2 = [
+  "main",
+  "trigger",
+  "details"
+];
+var OFFICIAL_DESIGN_VARIANT_ARTIFACTS2 = ["details-split"];
+[...OFFICIAL_DESIGN_VARIANT_ARTIFACTS2, ...DESIGN_VIEW_SLOTS2].join("|");
+function isDesignViewSlot(value) {
+  return DESIGN_VIEW_SLOTS2.some((slot) => slot === value);
+}
+function isDesignViewVariantArtifact2(value) {
+  return OFFICIAL_DESIGN_VARIANT_ARTIFACTS2.some((artifact) => artifact === value);
+}
+var VARIANT_ARTIFACT_SLOTS = { "details-split": "details" };
+function designViewArtifactSlot(artifact) {
+  return isDesignViewSlot(artifact) ? artifact : VARIANT_ARTIFACT_SLOTS[artifact];
+}
+function designViewArtifactTemplate2(artifact) {
+  return `${artifact}.1cl.html`;
+}
+function designViewArtifactStylesheet2(artifact) {
+  return `${artifact}.css`;
+}
+OFFICIAL_DESIGN_VARIANT_ARTIFACTS2.flatMap((artifact) => [designViewArtifactTemplate2(artifact), designViewArtifactStylesheet2(artifact)]);
 var decodeMap = /* @__PURE__ */ new Map([
   [0, 65533],
   [128, 8364],
@@ -29922,6 +30200,98 @@ function parseDocument(data, options) {
   new Parser(handler, options).end(data);
   return handler.root;
 }
+var DROP_AFTER = /* @__PURE__ */ new Set([
+  "{",
+  "}",
+  ";",
+  ",",
+  "("
+]);
+var DROP_BEFORE = /* @__PURE__ */ new Set([
+  "{",
+  "}",
+  ";",
+  ",",
+  ")"
+]);
+function isWhitespace(character) {
+  return character === " " || character === "	" || character === "\n" || character === "\r" || character === "\f";
+}
+function isWordCharacter(character) {
+  return /[A-Za-z0-9_%-]/.test(character);
+}
+function quotedLiteralEnd(css, start) {
+  const quote = css[start];
+  let end = start + 1;
+  while (end < css.length) {
+    const character = css[end++];
+    if (character === quote) break;
+    if (character === "\\" && end < css.length) end++;
+  }
+  return end;
+}
+function minifyCss(css) {
+  const output2 = [];
+  let index = 0;
+  const lastEmitted = () => {
+    const last = output2[output2.length - 1];
+    return last ? last[last.length - 1] ?? "" : "";
+  };
+  const emitSeparator = (nextCharacter) => {
+    const previous = lastEmitted();
+    if (previous === "" || previous === " " || DROP_AFTER.has(previous)) return;
+    if (nextCharacter === void 0 || DROP_BEFORE.has(nextCharacter)) return;
+    output2.push(" ");
+  };
+  while (index < css.length) {
+    const character = css[index];
+    if (character === void 0) break;
+    if (character === "/" && css[index + 1] === "*") {
+      index += 2;
+      while (index < css.length && !(css[index] === "*" && css[index + 1] === "/")) index++;
+      index += 2;
+      const previous = lastEmitted();
+      const next = css[index];
+      if (next !== void 0 && isWordCharacter(previous) && isWordCharacter(next)) output2.push(" ");
+      continue;
+    }
+    if (character === '"' || character === "'") {
+      const end = quotedLiteralEnd(css, index);
+      output2.push(css.slice(index, end));
+      index = end;
+      continue;
+    }
+    if ((character === "u" || character === "U") && css.slice(index, index + 4).toLowerCase() === "url(") {
+      const start = index;
+      index += 4;
+      let depth = 1;
+      while (index < css.length && depth > 0) {
+        const current = css[index];
+        if (current === void 0) break;
+        if (current === '"' || current === "'") {
+          index = quotedLiteralEnd(css, index);
+          continue;
+        }
+        if (current === "(") depth++;
+        else if (current === ")") depth--;
+        index++;
+      }
+      output2.push(css.slice(start, index));
+      continue;
+    }
+    if (isWhitespace(character)) {
+      index++;
+      while (index < css.length && isWhitespace(css[index] ?? "")) index++;
+      emitSeparator(css[index]);
+      continue;
+    }
+    if (output2[output2.length - 1] === " " && DROP_BEFORE.has(character)) output2.pop();
+    if (character === "}" && output2[output2.length - 1] === ";") output2.pop();
+    output2.push(character);
+    index++;
+  }
+  return output2.join("");
+}
 var LocatedSyntaxError = class extends Error {
   constructor(message, loc) {
     super(message);
@@ -30107,7 +30477,7 @@ function compileNodes(nodes, locate, positions) {
           continue;
         }
         const [, pathStr] = match;
-        const path4 = parseBinding(pathStr);
+        const path5 = parseBinding(pathStr);
         const body = [];
         i++;
         let foundEnd = false;
@@ -30130,7 +30500,7 @@ function compileNodes(nodes, locate, positions) {
         const compiledBody = compileNodes(body, locate, positions);
         result.push({
           t: isNegated ? "if-not" : "if",
-          path: path4,
+          path: path5,
           body: compiledBody
         });
         i++;
@@ -30402,6 +30772,98 @@ function compile1Consent(source, options = {}) {
     };
   }
 }
+var DesignCompilationError = class extends Error {
+  constructor(diagnostic) {
+    super(`[Compile] ${diagnostic.file}: ${diagnostic.message}`);
+    this.diagnostic = diagnostic;
+  }
+};
+function compileDesignView(viewHtml, viewFilename, partials, view) {
+  const additionalViews = [];
+  let partialPreamble = "";
+  const origins = [];
+  for (const [name, content] of partials) {
+    const viewName = parseViewDirective(content);
+    if (viewName) {
+      additionalViews.push({
+        name: viewName,
+        filename: `${name}.1cl.html`,
+        content
+      });
+      continue;
+    }
+    const wrapperStart = partialPreamble.length;
+    partialPreamble += `<template data-1c-template="${name}">`;
+    const start = partialPreamble.length;
+    partialPreamble += content;
+    origins.push({
+      wrapperStart,
+      start,
+      end: partialPreamble.length,
+      filename: `${name}.1cl.html`,
+      content
+    });
+    partialPreamble += "</template>\n";
+  }
+  const compile2 = (content, filename, viewId) => {
+    const source = partialPreamble + content;
+    const result = compile1Consent(source, { viewId });
+    if (result.ok) return result.program;
+    const loc = result.error.loc;
+    let offset = partialPreamble.length;
+    if (loc) offset = source.split("\n").slice(0, loc.line - 1).reduce((sum, line) => sum + line.length + 1, 0) + loc.col - 1;
+    const origin = origins.find((item) => offset >= item.wrapperStart && offset < item.end);
+    const localSource = origin ? origin.content : content;
+    const localOffset = offset - (origin ? origin.start : partialPreamble.length);
+    throw new DesignCompilationError({
+      ...result.error,
+      file: origin ? origin.filename : filename,
+      view,
+      loc: loc ? sourceLocation(localSource, Math.max(0, localOffset)) : void 0
+    });
+  };
+  const program = compile2(viewHtml, viewFilename, view);
+  for (const extra of view === "details" ? additionalViews : []) {
+    const extraProgram = compile2(extra.content, extra.filename, "main");
+    const extraView = extraProgram.views.main;
+    if (extraView) program.views[extra.name] = extraView;
+    Object.assign(program.components, extraProgram.components);
+  }
+  return program;
+}
+function sharedDesignFile(file2) {
+  return {
+    ...file2,
+    kind: file2.filename === "vars.css" ? "vars" : file2.filename === "styles.css" ? "styles" : "template"
+  };
+}
+function compileDesignArtifactProgram(input2) {
+  const allFiles = [...input2.sharedFiles.map(sharedDesignFile), ...input2.files];
+  const template = designViewArtifactTemplate2(input2.artifact);
+  const stylesheet = isDesignViewVariantArtifact2(input2.artifact) ? designViewArtifactStylesheet2(input2.artifact) : null;
+  let varsCss = "";
+  let stylesCss = "";
+  let artifactCss = null;
+  let viewHtml = "";
+  const partials = /* @__PURE__ */ new Map();
+  for (const file2 of allFiles) if (file2.kind === "vars" && file2.filename === "vars.css") varsCss = file2.content;
+  else if (file2.kind === "styles" && file2.filename === "styles.css") stylesCss = file2.content;
+  else if (file2.kind === "styles" && file2.filename === stylesheet) artifactCss = file2.content;
+  else if (file2.kind === "view" && file2.filename === template) viewHtml = file2.content;
+  else if (file2.kind === "template") partials.set(file2.filename.replace(".1cl.html", ""), file2.content);
+  if (!viewHtml) throw new Error(`[Compile] View file not found: ${template}`);
+  if (stylesheet && artifactCss === null) throw new Error(`[Compile] Stylesheet not found: ${stylesheet}`);
+  const css = minifyCss([
+    varsCss,
+    stylesCss,
+    artifactCss
+  ].filter(Boolean).join("\n\n"));
+  const view = designViewArtifactSlot(input2.artifact);
+  return {
+    ...compileDesignView(viewHtml, template, partials, view),
+    css
+  };
+}
 
 // src/compiler.ts
 function lineAndColumn(text, offset) {
@@ -30420,7 +30882,7 @@ function locateError(error62, preamble, origins, content, file2) {
   const { line, col } = lineAndColumn(localSource, localOffset);
   return { message: error62.message, file: origin ? origin.file : file2, line, col };
 }
-function isRecord4(value) {
+function isRecord5(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function compileDesign(design, theme) {
@@ -30544,9 +31006,9 @@ function readThemeTokens(theme) {
   } catch (error62) {
     return { ok: false, error: error62 instanceof Error ? error62.message : String(error62) };
   }
-  if (!isRecord4(tokens)) return { ok: false, error: "The file must hold one JSON object." };
+  if (!isRecord5(tokens)) return { ok: false, error: "The file must hold one JSON object." };
   const meta3 = tokens.meta;
-  if (isRecord4(meta3) && "version" in meta3) {
+  if (isRecord5(meta3) && "version" in meta3) {
     const parsed = tokenThemeConfigSchema.safeParse(tokens);
     if (!parsed.success) {
       const [issue2] = parsed.error.issues;
@@ -30558,7 +31020,7 @@ function readThemeTokens(theme) {
 }
 function tokensToCSSVars(tokens) {
   const meta3 = tokens.meta;
-  if (isRecord4(meta3) && "version" in meta3) {
+  if (isRecord5(meta3) && "version" in meta3) {
     const parsed = tokenThemeConfigSchema.safeParse(tokens);
     if (!parsed.success) {
       console.error("[Design Kit] Invalid token theme config:", parsed.error);
@@ -30618,6 +31080,57 @@ ${lightLines.join("\n")}
   return lines.length > 0 ? `:host {
 ${lines.join("\n")}
 }` : "";
+}
+function designFolderFiles(dir, options) {
+  const stylesheets = /* @__PURE__ */ new Set(["vars.css", "styles.css"]);
+  if (options.frameworkFolder) stylesheets.add(designViewArtifactStylesheet("details-split"));
+  return fs2.readdirSync(dir).filter(
+    (filename) => stylesheets.has(filename) || filename.endsWith(".1cl.html") && filename !== "main.1cl.html" && filename !== "index.1cl.html"
+  ).sort().map((filename) => ({
+    filename,
+    content: fs2.readFileSync(path.join(dir, filename), "utf-8")
+  }));
+}
+function compileDetailsSplit(dir, sources, theme) {
+  const files = designFolderFiles(dir, { frameworkFolder: true }).map((file2) => ({
+    ...file2,
+    kind: designSourceFileKind(file2.filename)
+  }));
+  const sharedFiles = sources.sharedDir ? designFolderFiles(sources.sharedDir, { frameworkFolder: false }) : [];
+  try {
+    const { css, ...program } = compileDesignArtifactProgram({
+      files,
+      sharedFiles,
+      artifact: "details-split"
+    });
+    const themeCSS = theme ? loadThemeCSS(theme) : "";
+    return { program, css: [themeCSS, css].filter(Boolean).join("\n\n"), errors: [] };
+  } catch (error62) {
+    const failure2 = (diagnostic) => ({
+      program: { version: 1, views: {}, components: {} },
+      css: "",
+      errors: [diagnostic]
+    });
+    if (error62 instanceof DesignCompilationError) {
+      const { diagnostic } = error62;
+      const folder = sources.sharedDir && !files.some((file2) => file2.filename === diagnostic.file) ? sources.sharedDir : dir;
+      return failure2({
+        message: diagnostic.message,
+        file: path.join(folder, diagnostic.file),
+        line: diagnostic.loc?.line ?? null,
+        col: diagnostic.loc?.col ?? null
+      });
+    }
+    if (error62 instanceof Error) {
+      return failure2({
+        message: error62.message.replace(/^\[Compile\] /u, "").replace(/^View file not found: (.+)$/u, "$1 is empty."),
+        file: sources.viewFile,
+        line: null,
+        col: null
+      });
+    }
+    throw error62;
+  }
 }
 
 // src/frame-check.ts
@@ -31123,10 +31636,10 @@ function createMockConfigCache(loadSource) {
 
 // src/scanner.ts
 import fs3 from "node:fs";
-import path from "node:path";
+import path2 from "node:path";
 function scanWorkspace(root) {
-  const designsDir = path.join(root, "designs");
-  const themesDir = path.join(root, "themes");
+  const designsDir = path2.join(root, "designs");
+  const themesDir = path2.join(root, "themes");
   return {
     designs: fs3.existsSync(designsDir) ? scanDesigns(designsDir) : [],
     themes: fs3.existsSync(themesDir) ? scanThemes(themesDir) : []
@@ -31135,7 +31648,7 @@ function scanWorkspace(root) {
 function scanDesigns(dir) {
   const entries = [];
   for (const name of readdirSafe(dir)) {
-    const designDir = path.join(dir, name);
+    const designDir = path2.join(dir, name);
     if (!fs3.statSync(designDir).isDirectory()) continue;
     const viewFile = findFile(designDir, ["main.1cl.html", "index.1cl.html"]);
     if (viewFile) {
@@ -31143,7 +31656,7 @@ function scanDesigns(dir) {
       const varsFile = findFile(designDir, ["vars.css"]);
       const partials = dedupePartials([
         ...scanPartials(designDir),
-        ...scanCollectionPartials(designDir)
+        ...scanCollectionPartials(designDir, { frameworkFolder: true })
       ]);
       entries.push({
         name,
@@ -31152,16 +31665,18 @@ function scanDesigns(dir) {
         styleFile,
         varsFile,
         partials,
+        ...detailsSplitSources(designDir, null),
+        ...reservedDesignFiles(designDir, null),
         ...managedMetadata(designDir)
       });
     } else {
-      const sharedDir = path.join(designDir, "_shared");
+      const sharedDir = path2.join(designDir, "_shared");
       const sharedStyle = fs3.existsSync(sharedDir) ? findFile(sharedDir, ["styles.css", "style.css"]) : null;
       const sharedVars = fs3.existsSync(sharedDir) ? findFile(sharedDir, ["vars.css"]) : null;
-      const sharedPartials = fs3.existsSync(sharedDir) ? scanCollectionPartials(sharedDir) : [];
+      const sharedPartials = fs3.existsSync(sharedDir) ? scanCollectionPartials(sharedDir, { frameworkFolder: false }) : [];
       for (const sub of readdirSafe(designDir)) {
         if (sub.startsWith("_")) continue;
-        const subDir = path.join(designDir, sub);
+        const subDir = path2.join(designDir, sub);
         if (!fs3.statSync(subDir).isDirectory()) continue;
         const subView = findFile(subDir, ["main.1cl.html", "index.1cl.html"]);
         if (!subView) continue;
@@ -31171,7 +31686,7 @@ function scanDesigns(dir) {
           ...sharedPartials,
           ...scanPartials(subDir),
           // local partials override shared ones
-          ...scanCollectionPartials(subDir)
+          ...scanCollectionPartials(subDir, { frameworkFolder: true })
           // .1cl.html files directly in the design dir
         ];
         entries.push({
@@ -31181,6 +31696,8 @@ function scanDesigns(dir) {
           styleFile: subStyle,
           varsFile: subVars,
           partials: dedupePartials(subPartials),
+          ...detailsSplitSources(subDir, fs3.existsSync(sharedDir) ? sharedDir : null),
+          ...reservedDesignFiles(subDir, fs3.existsSync(sharedDir) ? sharedDir : null),
           framework: sub,
           ...managedMetadata(subDir)
         });
@@ -31189,13 +31706,31 @@ function scanDesigns(dir) {
   }
   return entries;
 }
-function scanCollectionPartials(dir) {
+var DETAILS_SPLIT_TEMPLATE = designViewArtifactTemplate("details-split");
+var DETAILS_SPLIT_STYLESHEET = designViewArtifactStylesheet("details-split");
+function detailsSplitSources(dir, sharedDir) {
+  const viewFile = findFile(dir, [DETAILS_SPLIT_TEMPLATE]);
+  const styleFile = findFile(dir, [DETAILS_SPLIT_STYLESHEET]);
+  if (viewFile) return { detailsSplit: { viewFile, styleFile, sharedDir } };
+  return styleFile ? { detailsSplitStylesheetOnly: styleFile } : {};
+}
+function reservedDesignFiles(dir, sharedDir) {
+  const reserved = [dir, sharedDir].flatMap(
+    (folder) => folder ? readdirSafe(folder).filter((name) => designViewVariantArtifactFile(name) !== null).map((name) => path2.join(folder, name)) : []
+  );
+  return reserved.length > 0 ? { reservedFiles: reserved } : {};
+}
+function designOffersSplit(design, officialDesigns) {
+  return officialDesigns && design.detailsSplit !== void 0 && design.managedViews === void 0;
+}
+function scanCollectionPartials(dir, options) {
   const partials = [];
   for (const file2 of readdirSafe(dir)) {
+    if (options.frameworkFolder && file2 === DETAILS_SPLIT_TEMPLATE) continue;
     if (file2.endsWith(".1cl.html") && file2 !== "main.1cl.html" && file2 !== "index.1cl.html") {
       partials.push({
         name: file2.replace(".1cl.html", ""),
-        file: path.join(dir, file2)
+        file: path2.join(dir, file2)
       });
     }
   }
@@ -31206,14 +31741,14 @@ function dedupePartials(partials) {
   return [...map2.values()];
 }
 function scanPartials(designDir) {
-  const partialsDir = path.join(designDir, "partials");
+  const partialsDir = path2.join(designDir, "partials");
   if (!fs3.existsSync(partialsDir)) return [];
   const partials = [];
   for (const file2 of readdirSafe(partialsDir)) {
     if (file2.endsWith(".1cl.html")) {
       partials.push({
         name: file2.replace(".1cl.html", ""),
-        file: path.join(partialsDir, file2)
+        file: path2.join(partialsDir, file2)
       });
     }
   }
@@ -31222,7 +31757,7 @@ function scanPartials(designDir) {
 function scanThemes(dir) {
   const entries = [];
   for (const name of readdirSafe(dir)) {
-    const themeDir = path.join(dir, name);
+    const themeDir = path2.join(dir, name);
     if (!fs3.statSync(themeDir).isDirectory()) continue;
     const tokensFile = findFile(themeDir, ["tokens.json", "theme.json"]);
     if (tokensFile) {
@@ -31233,7 +31768,7 @@ function scanThemes(dir) {
 }
 function findFile(dir, candidates) {
   for (const name of candidates) {
-    const file2 = path.join(dir, name);
+    const file2 = path2.join(dir, name);
     if (fs3.existsSync(file2)) return file2;
   }
   return null;
@@ -31246,7 +31781,7 @@ function readdirSafe(dir) {
   }
 }
 function managedMetadata(dir) {
-  const metadataPath = path.join(dir, "banner.design.json");
+  const metadataPath = path2.join(dir, "banner.design.json");
   if (!fs3.existsSync(metadataPath)) return {};
   const parsed = JSON.parse(fs3.readFileSync(metadataPath, "utf-8"));
   if (!isBannerDesignWorkspace(parsed))
@@ -31315,21 +31850,55 @@ async function loadVendorDisclosure(module, vendorId, dependencies = {}) {
 }
 
 // src/workspace-report.ts
-import path2 from "node:path";
+import path3 from "node:path";
 function relativeFile(root, file2) {
-  return file2 === null ? null : path2.relative(root, file2).split(path2.sep).join("/");
+  return file2 === null ? null : path3.relative(root, file2).split(path3.sep).join("/");
 }
 function reportDiagnostic(root, diagnostic) {
   return { ...diagnostic, file: relativeFile(root, diagnostic.file) };
 }
-function reportDesigns(root, designs) {
+function distinctDiagnostics(diagnostics) {
+  const seen = /* @__PURE__ */ new Set();
+  return diagnostics.filter((diagnostic) => {
+    const key = JSON.stringify([
+      diagnostic.file,
+      diagnostic.line,
+      diagnostic.col,
+      diagnostic.message
+    ]);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+function reportDesigns(root, designs, officialDesigns) {
   return designs.map((design) => {
     const compiled = compileDesign(design, null);
+    const split = officialDesigns && design.detailsSplit ? compileDetailsSplit(design.dir, design.detailsSplit, null) : null;
+    const reserved = officialDesigns ? [] : (design.reservedFiles ?? []).map((file2) => ({
+      message: `${path3.basename(file2)}: this file name is reserved. Rename or remove this file.`,
+      file: file2,
+      line: null,
+      col: null
+    }));
+    const errors = distinctDiagnostics([
+      ...compiled.errors,
+      ...split?.errors ?? [],
+      ...reserved
+    ]);
+    const warnings = [
+      ...compiled.warnings,
+      ...officialDesigns && design.detailsSplitStylesheetOnly ? [
+        `${path3.basename(design.detailsSplitStylesheetOnly)} has no details-split.1cl.html beside it, so it builds nothing.`
+      ] : []
+    ];
     const files = [
       design.viewFile ? "main" : null,
       ...[...compiled.additionalViewNames].sort(),
+      split ? "details-split" : null,
       design.styleFile ? "styles" : null,
-      design.varsFile ? "vars" : null
+      design.varsFile ? "vars" : null,
+      officialDesigns && (design.detailsSplit?.styleFile || design.detailsSplitStylesheetOnly) ? "details-split styles" : null
     ].filter((file2) => file2 !== null);
     return {
       name: design.name,
@@ -31337,9 +31906,9 @@ function reportDesigns(root, designs) {
       files,
       partials: design.partials.length - compiled.additionalViewNames.length,
       managedViews: design.managedViews !== void 0,
-      status: compiled.errors.length > 0 ? "errors" : compiled.warnings.length > 0 ? "warnings" : "ok",
-      errors: compiled.errors.map((error62) => reportDiagnostic(root, error62)),
-      warnings: compiled.warnings,
+      status: errors.length > 0 ? "errors" : warnings.length > 0 ? "warnings" : "ok",
+      errors: errors.map((error62) => reportDiagnostic(root, error62)),
+      warnings,
       compileTimeMs: Math.round(compiled.compileTimeMs)
     };
   });
@@ -31454,19 +32023,20 @@ function inlineJson(value, space) {
   return JSON.stringify(value, null, space).replace(/</gu, "\\u003c");
 }
 function createDesignKitPlugin(options = {}) {
+  const officialDesigns = options.officialDesigns === true;
   let workspaceRoot;
   let server = null;
   let lastCompiled = null;
   let runtimeSource = null;
   const appConfigCache = createMockConfigCache(readMockConfig);
   function parseMockFrameworks(workspaceRoot2) {
-    const mocksDir = path3.join(workspaceRoot2, "mocks");
+    const mocksDir = path4.join(workspaceRoot2, "mocks");
     if (!fs4.existsSync(mocksDir)) return [];
     const folders = fs4.readdirSync(mocksDir, { withFileTypes: true }).filter((dirent) => dirent.isDirectory()).map((dirent) => dirent.name);
     return folders.map((f) => ({ id: f, label: FRAMEWORK_LABELS[f] ?? f.toUpperCase() }));
   }
   function mockConfigPath(frameworkId) {
-    return path3.join(workspaceRoot, "mocks", frameworkId, "config.ts");
+    return path4.join(workspaceRoot, "mocks", frameworkId, "config.ts");
   }
   async function inspectMockConfig(frameworkId) {
     try {
@@ -31489,7 +32059,7 @@ function createDesignKitPlugin(options = {}) {
     return parseMockConfigModule(module, relativeFile(workspaceRoot, p) ?? p);
   }
   async function loadLocaleModule(frameworkId, code) {
-    const p = path3.join(workspaceRoot, "mocks", frameworkId, "i18n", `${code}.ts`);
+    const p = path4.join(workspaceRoot, "mocks", frameworkId, "i18n", `${code}.ts`);
     if (!fs4.existsSync(p)) throw new Error(`${relativeFile(workspaceRoot, p)} is missing.`);
     if (!server) throw new Error("The Design Kit server isn't running.");
     return localeContent(await server.ssrLoadModule(p, { fixStacktrace: true }));
@@ -31548,12 +32118,12 @@ function createDesignKitPlugin(options = {}) {
     },
     configureServer(dev) {
       server = dev;
-      const dirname = path3.dirname(fileURLToPath(import.meta.url));
-      const artifactRoot = fs4.existsSync(path3.resolve(dirname, "runtime.js")) ? dirname : path3.resolve(dirname, "../dist");
-      const uiDistPath = path3.resolve(artifactRoot, "ui");
-      runtimeSource = fs4.readFileSync(path3.resolve(artifactRoot, "runtime.js"), "utf8");
+      const dirname = path4.dirname(fileURLToPath(import.meta.url));
+      const artifactRoot = fs4.existsSync(path4.resolve(dirname, "runtime.js")) ? dirname : path4.resolve(dirname, "../dist");
+      const uiDistPath = path4.resolve(artifactRoot, "ui");
+      runtimeSource = fs4.readFileSync(path4.resolve(artifactRoot, "runtime.js"), "utf8");
       const serveUi = build_default(uiDistPath, { dev: true });
-      const uiHtml = fs4.readFileSync(path3.resolve(uiDistPath, "index.html"), "utf8").replace("</head>", '<script type="module" src="/@vite/client"></script></head>');
+      const uiHtml = fs4.readFileSync(path4.resolve(uiDistPath, "index.html"), "utf8").replace("</head>", '<script type="module" src="/@vite/client"></script></head>');
       dev.middlewares.use(async (req, res, next) => {
         const url2 = new URL(req.url ?? "/", `http://${req.headers.host}`);
         if (url2.pathname === "/__sandbox") {
@@ -31561,10 +32131,12 @@ function createDesignKitPlugin(options = {}) {
           return;
         }
         if (url2.pathname === "/__design-kit/compiled") {
-          return serveCompiled(url2, res);
+          await serveCompiled(url2, res);
+          return;
         }
         if (url2.pathname === "/__design-kit/executor.js") {
-          return serveExecutor(url2, res);
+          await serveExecutor(url2, res);
+          return;
         }
         if (url2.pathname === "/__design-kit/clear-cache") {
           appConfigCache.clear();
@@ -31581,6 +32153,10 @@ function createDesignKitPlugin(options = {}) {
                 const languages = config2?.languages;
                 return {
                   ...entry,
+                  // The banner type and its stored preference center
+                  // layout, as the sandbox decides them from the config.
+                  type: config2?.framework.type ?? null,
+                  storedDetailsLayout: config2 ? storedDetailsLayout(config2.appearance) : "list",
                   languages: languages ? [
                     languages.primary,
                     ...languages.supported.filter(
@@ -31598,7 +32174,8 @@ function createDesignKitPlugin(options = {}) {
               frameworks,
               designs: scan.designs.map((t) => ({
                 name: t.name,
-                framework: t.framework ?? null
+                framework: t.framework ?? null,
+                detailsSplit: designOffersSplit(t, officialDesigns)
               })),
               themes: scan.themes.map((t) => t.name)
             });
@@ -31610,7 +32187,9 @@ function createDesignKitPlugin(options = {}) {
         if (url2.pathname === "/__design-kit/designs") {
           try {
             const scan = scanWorkspace(workspaceRoot);
-            sendJson(res, 200, { designs: reportDesigns(workspaceRoot, scan.designs) });
+            sendJson(res, 200, {
+              designs: reportDesigns(workspaceRoot, scan.designs, officialDesigns)
+            });
           } catch (error62) {
             sendJson(res, 500, { error: errorMessage(error62) });
           }
@@ -31664,7 +32243,7 @@ function createDesignKitPlugin(options = {}) {
         ) ?? [];
         if (locale && view) {
           const fw = url2.searchParams.get("framework") || "gdpr";
-          const p = path3.join(workspaceRoot, "mocks", fw, "i18n", `${locale}.ts`);
+          const p = path4.join(workspaceRoot, "mocks", fw, "i18n", `${locale}.ts`);
           if (!fs4.existsSync(p)) {
             res.writeHead(404);
             res.end(`Locale ${locale} not found for framework ${fw}`);
@@ -31744,7 +32323,7 @@ function createDesignKitPlugin(options = {}) {
             return;
           }
           const { service, config: config2, folder } = match;
-          const localePath = path3.join(
+          const localePath = path4.join(
             workspaceRoot,
             "mocks",
             folder,
@@ -31872,7 +32451,7 @@ function createDesignKitPlugin(options = {}) {
             (entry) => entry.id === fw
           );
           const primaryLocale = known ? (await loadMockConfig(fw))?.languages.primary : null;
-          const localePath = primaryLocale ? path3.join(workspaceRoot, "mocks", fw, "i18n", `${primaryLocale}.ts`) : null;
+          const localePath = primaryLocale ? path4.join(workspaceRoot, "mocks", fw, "i18n", `${primaryLocale}.ts`) : null;
           if (!server || !localePath || !fs4.existsSync(localePath)) {
             res.writeHead(200, { "Content-Type": "application/json" });
             res.end(JSON.stringify({ disclosures: [], domains: [] }));
@@ -31975,8 +32554,8 @@ function createDesignKitPlugin(options = {}) {
     async hotUpdate(ctx) {
       if (this.environment.name !== "client") return;
       const file2 = ctx.file;
-      const rel = path3.relative(workspaceRoot, file2);
-      const [directory, framework, filename, ...rest] = rel.split(path3.sep);
+      const rel = path4.relative(workspaceRoot, file2);
+      const [directory, framework, filename, ...rest] = rel.split(path4.sep);
       if (directory === "mocks" && framework && filename === "config.ts" && rest.length === 0) {
         appConfigCache.invalidate(framework);
         await inspectMockConfig(framework);
@@ -32009,7 +32588,7 @@ function createDesignKitPlugin(options = {}) {
       );
     const customUrl = page === "custom" ? parsePreviewUrl(url2.searchParams.get("url")) : null;
     return {
-      appearancePatch: decodeAppearanceParam(url2.searchParams.get(APPEARANCE_PARAM)),
+      requestedAppearance: decodeAppearanceParam(url2.searchParams.get(APPEARANCE_PARAM)),
       initialMode: parseColorModeParam(url2.searchParams.get("mode")),
       page,
       customUrl,
@@ -32045,6 +32624,15 @@ function createDesignKitPlugin(options = {}) {
       res.end("There's no mock config for this banner type in ./mocks.");
       return;
     }
+    let appearance;
+    try {
+      appearance = await resolvePreviewAppearance(url2, fw, sandboxParams.requestedAppearance);
+    } catch (error62) {
+      if (!(error62 instanceof SandboxParamError)) throw error62;
+      res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end(error62.message);
+      return;
+    }
     const { config: config2, error: configError } = await inspectMockConfig(fw);
     const language = sandboxParams.language;
     if (config2 && language !== null && !config2.languages.supported.includes(language)) {
@@ -32059,9 +32647,12 @@ function createDesignKitPlugin(options = {}) {
     let bootstrapScript = "";
     if (config2) {
       const uiDataQuery = url2.search || `?framework=${fw}`;
-      const rawPatch = sandboxParams.appearancePatch;
+      const rawPatch = appearance.patch;
       const { showClose, closeMeans, ...appearancePatch } = rawPatch ?? {};
-      const mergedAppearance = mergeAppearance(config2.appearance, appearancePatch);
+      const mergedAppearance = mergeAppearance(
+        previewBaseAppearance(config2.appearance, rawPatch),
+        appearancePatch
+      );
       const previewAppearance = config2.framework.type === "us" && mergedAppearance.trigger === void 0 ? { ...mergedAppearance, trigger: DEFAULT_TRIGGER_APPEARANCE } : mergedAppearance;
       const hasPreviewTrigger = config2.framework.type === "us" || previewAppearance.trigger !== void 0;
       const managedViews = compileCurrentDesign(url2)?.managedViews;
@@ -32077,6 +32668,8 @@ function createDesignKitPlugin(options = {}) {
           base: "",
           main: "/@1consent/executor",
           ...managedViews ? { details: managedViews.details } : {},
+          // Split is its own artifact, loaded into the `details` slot (1CO-2005).
+          ...appearance.split ? { details: detailsSplitUrl(url2) } : {},
           ...hasPreviewTrigger ? {
             trigger: managedViews?.trigger ?? `/__design-kit/executor.js${uiDataQuery}`
           } : {},
@@ -32104,18 +32697,18 @@ window.__1CONSENT_CONFIG__ = ${inlineJson(patchedConfig, 2)};
     <style>
         html, body { margin: 0; padding: 0; min-height: 100vh; transition: background-color .2s, color .2s; }
         body { background: #fff; color: #333; }
-        html.dark body { background: #111; color: #e5e5e5; }
-        html.dark h1, html.dark h2, html.dark h3, html.dark p { color: #e5e5e5 !important; }
-        html.dark div[style*="border"] { border-color: #333 !important; }
-        html.dark div[style*="background:#f5f5f5"] { background: #222 !important; }
-        html.dark button[style*="border:1px"] { border-color: #444 !important; color: #e5e5e5 !important; }
+        body:has([data-preview-northline]) { background: ${PREVIEW_STOREFRONT_BACKGROUND}; }
+        html.dark body, html.dark body:has([data-preview-northline]) {
+            background: #111;
+            color: #e5e5e5;
+            --1consent-preview-sample-text: #e5e5e5;
+        }
+        ${previewStorefrontStyles}
     </style>
 </head>
 <body class="antialiased min-h-screen m-0 p-0 overflow-hidden">
-    <div id="page-content"></div>
+    <div id="page-content">${configProblem || sandboxParams.customUrl ? "" : renderPreviewStorefront()}</div>
     <script>
-        // Lorem Ipsum only: no sample text speaks about privacy, compliance or law.
-        var SAMPLE_PAGE = '<div style="max-width:720px;margin:0 auto;padding:2rem;font-family:system-ui,sans-serif"><h1 style="font-size:2.5rem;font-weight:bold;margin-bottom:.5rem;line-height:1.2;letter-spacing:-0.02em;">Lorem ipsum dolor sit amet</h1><p style="color:#888;font-size:1rem;margin-bottom:2rem;">Sample page &middot; 4 min read</p><p style="line-height:1.8;color:#333;margin-bottom:1.5rem;font-size:1.125rem;">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p><p style="line-height:1.8;color:#333;margin-bottom:1.5rem;font-size:1.125rem;">Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p><p style="line-height:1.8;color:#333;margin-bottom:1.5rem;font-size:1.125rem;">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p></div>';
         var pageContent = document.getElementById("page-content");
         var customUrl = ${inlineJson(sandboxParams.customUrl)};
         var configProblem = ${inlineJson(configProblem)};
@@ -32132,8 +32725,6 @@ window.__1CONSENT_CONFIG__ = ${inlineJson(patchedConfig, 2)};
             frame.title = "Custom page";
             frame.style.cssText = "width:100vw;height:100vh;border:none;position:fixed;top:0;left:0;z-index:-1";
             pageContent.appendChild(frame);
-        } else {
-            pageContent.innerHTML = SAMPLE_PAGE;
         }
         
         // Initial mode, validated server-side from the URL
@@ -32182,7 +32773,21 @@ window.__1CONSENT_CONFIG__ = ${inlineJson(patchedConfig, 2)};
     });
     res.end(html);
   }
-  function serveCompiled(url2, res) {
+  async function serveCompiled(url2, res) {
+    let appearance;
+    let split = null;
+    try {
+      appearance = await requestedPreviewAppearance(url2);
+      if (appearance.split) split = compileSplitArtifact(url2);
+    } catch (error62) {
+      if (!(error62 instanceof AppearanceParamError || error62 instanceof SandboxParamError))
+        throw error62;
+      sendJson(res, 400, {
+        error: error62.message,
+        errors: [{ message: error62.message, file: null, line: null, col: null }]
+      });
+      return;
+    }
     const compiled = compileCurrentDesign(url2);
     if (!compiled) {
       const message = `There's no design "${url2.searchParams.get("design") ?? ""}" in ./designs.`;
@@ -32195,27 +32800,55 @@ window.__1CONSENT_CONFIG__ = ${inlineJson(patchedConfig, 2)};
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(
       JSON.stringify({
-        program: compiled.program,
+        program: bannerProgram(compiled, appearance),
         css: compiled.css,
-        errors: reportedErrors(compiled),
+        errors: distinctDiagnostics([
+          ...reportedErrors(compiled),
+          ...(split?.errors ?? []).map(reportedError)
+        ]),
         warnings: compiled.warnings,
         compileTimeMs: compiled.compileTimeMs,
         name: compiled.name
       })
     );
   }
-  function serveExecutor(url2, res) {
-    const compiled = compileCurrentDesign(url2);
-    if (!compiled) {
-      res.writeHead(404, { "Content-Type": "text/javascript; charset=utf-8" });
-      res.end("console.error('[Design Kit] No design found');");
+  async function serveExecutor(url2, res) {
+    let served;
+    try {
+      const artifact = url2.searchParams.get("artifact");
+      if (artifact !== null) {
+        if (!isDesignViewVariantArtifact(artifact))
+          throw new SandboxParamError(
+            `Unknown "artifact" ${JSON.stringify(artifact)}; expected "details-split".`
+          );
+        const split = compileSplitArtifact(url2);
+        served = {
+          program: split.program,
+          css: split.css,
+          errors: split.errors.map(reportedError)
+        };
+      } else {
+        const appearance = await requestedPreviewAppearance(url2);
+        const compiled = compileCurrentDesign(url2);
+        if (!compiled) {
+          res.writeHead(404, { "Content-Type": "text/javascript; charset=utf-8" });
+          res.end("console.error('[Design Kit] No design found');");
+          return;
+        }
+        served = {
+          program: bannerProgram(compiled, appearance),
+          css: compiled.css,
+          errors: reportedErrors(compiled)
+        };
+      }
+    } catch (error62) {
+      if (!(error62 instanceof AppearanceParamError || error62 instanceof SandboxParamError))
+        throw error62;
+      res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end(error62.message);
       return;
     }
-    const data = inlineJson({
-      program: compiled.program,
-      css: compiled.css,
-      errors: reportedErrors(compiled)
-    });
+    const data = inlineJson(served);
     res.writeHead(200, {
       "Content-Type": "text/javascript; charset=utf-8",
       "Cache-Control": "no-store"
@@ -32238,12 +32871,88 @@ window.__1CONSENT_CONFIG__ = ${inlineJson(patchedConfig, 2)};
     );
   }
   function reportedErrors(compiled) {
-    return compiled.errors.map((error62) => ({
-      ...error62,
-      file: relativeFile(workspaceRoot, error62.file)
-    }));
+    return compiled.errors.map(reportedError);
   }
-  function compileCurrentDesign(url2) {
+  function reportedError(error62) {
+    return { ...error62, file: relativeFile(workspaceRoot, error62.file) };
+  }
+  async function resolvePreviewAppearance(url2, framework, requested) {
+    const { config: config2 } = await inspectMockConfig(framework);
+    if (!config2) return { patch: requested, split: false };
+    const served = mergeAppearance(
+      previewBaseAppearance(config2.appearance, requested),
+      requested
+    );
+    if (storedDetailsLayout(served) !== "split") return { patch: requested, split: false };
+    if (resolveDetailsLayout(served, config2.framework.type) !== "split")
+      throw new SandboxParamError(
+        "The Split preference center isn't available for this banner type: it has no Split layout."
+      );
+    const selected = selectDesign(url2);
+    if (!selected)
+      throw new SandboxParamError(
+        `The Split preference center needs a design, and there's no design "${url2.searchParams.get("design") ?? ""}" in ./designs.`
+      );
+    splitSources(selected.design);
+    return {
+      patch: {
+        ...requested,
+        details: { ...requested?.details, position: "center-center", layout: "split" }
+      },
+      split: true
+    };
+  }
+  function previewBaseAppearance(base, requested) {
+    const details = requested?.details;
+    if (details?.position === void 0 || details.layout !== void 0) return base;
+    const { layout, ...list } = base.details;
+    return { ...base, details: list };
+  }
+  function requestedPreviewAppearance(url2) {
+    return resolvePreviewAppearance(
+      url2,
+      url2.searchParams.get("framework") || "gdpr",
+      decodeAppearanceParam(url2.searchParams.get(APPEARANCE_PARAM))
+    );
+  }
+  function splitSources(design) {
+    if (!officialDesigns)
+      throw new SandboxParamError(
+        `Design "${design.name}" has no Split preference center: only official 1Consent designs have one.`
+      );
+    if (design.managedViews)
+      throw new SandboxParamError(
+        `Design "${design.name}" is a managed banner: its preference center comes from the platform, so Split can't be previewed with it.`
+      );
+    if (!design.detailsSplit)
+      throw new SandboxParamError(`Design "${design.name}" has no Split preference center.`);
+    return design.detailsSplit;
+  }
+  function compileSplitArtifact(url2) {
+    const selected = selectDesign(url2);
+    if (!selected)
+      throw new SandboxParamError(
+        `There's no design "${url2.searchParams.get("design") ?? ""}" in ./designs.`
+      );
+    return compileDetailsSplit(
+      selected.design.dir,
+      splitSources(selected.design),
+      selected.theme
+    );
+  }
+  function bannerProgram(compiled, appearance) {
+    if (!appearance.split) return compiled.program;
+    const views = Object.fromEntries(
+      Object.entries(compiled.program.views).filter(([name]) => name !== "details")
+    );
+    return { ...compiled.program, views };
+  }
+  function detailsSplitUrl(url2) {
+    const query = new URLSearchParams(url2.search);
+    query.set("artifact", "details-split");
+    return `/__design-kit/executor.js?${query.toString()}`;
+  }
+  function selectDesign(url2) {
     const scan = scanWorkspace(workspaceRoot);
     let designName = url2?.searchParams.get("design") || scan.designs[0]?.name || "";
     const themeName = url2?.searchParams.get("theme") || scan.themes[0]?.name || "";
@@ -32260,7 +32969,12 @@ window.__1CONSENT_CONFIG__ = ${inlineJson(patchedConfig, 2)};
     const design = scan.designs.find((t) => t.name === designName);
     if (!design) return null;
     const theme = themeName ? scan.themes.find((t) => t.name === themeName) ?? null : null;
-    lastCompiled = compileDesign(design, theme);
+    return { design, theme };
+  }
+  function compileCurrentDesign(url2) {
+    const selected = selectDesign(url2);
+    if (!selected) return null;
+    lastCompiled = compileDesign(selected.design, selected.theme);
     return lastCompiled;
   }
   return plugin;
@@ -32268,7 +32982,7 @@ window.__1CONSENT_CONFIG__ = ${inlineJson(patchedConfig, 2)};
 
 // src/public.ts
 function designKit(options = {}) {
-  return createDesignKitPlugin(options);
+  return createDesignKitPlugin({ root: options.root });
 }
 export {
   designKit
