@@ -17,10 +17,10 @@ npx @1consent/cli typegen --app YOUR_APP_ID
 ```
 
 The installed executable remains named `1c`. The published artifact contains
-self-contained executable and Design Kit bundles and has no runtime dependency
+self-contained executable and Design Studio bundles and has no runtime dependency
 on private 1Consent workspace packages. Projects created by `1c init` load the
 authoring plugin from `@1consent/cli/design-kit`; they do not install the
-monorepo's internal Design Kit or contracts packages. The plugin supports Vite
+monorepo's internal Design Studio or contracts packages. The plugin supports Vite
 8, declared as an optional peer so command-only CLI consumers do not install a
 frontend build tool they never use.
 
@@ -41,7 +41,7 @@ npm run dev
 Use MCP `read_design` to get the design’s files and save them to disk. Place the
 full design under `designs/<name>/gdpr/`, `designs/<name>/tcf/`, or
 `designs/<name>/us/`. The local preview uses sample data without a 1Consent API
-key. The Design Kit shows compile results, theme tokens, localized text and mock
+key. Design Studio shows compile results, theme tokens, localized text and mock
 configuration. To pull or push drafts, use connected setup with a key that has
 Designs and themes access.
 

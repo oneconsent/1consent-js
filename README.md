@@ -12,7 +12,7 @@ Stable releases are on npm's `latest` dist-tag; prereleases are on `beta`. See t
 | --- | --- | --- |
 | [`@1consent/nextjs`](packages/libs/nextjs/README.md) | Next.js App Router integration and server cookie helpers | Next.js 16, React and React DOM 19 |
 | [`@1consent/react`](packages/libs/react/README.md) | Consent components and hooks in React applications | React 19 |
-| [`@1consent/cli`](packages/libs/cli/README.md) | Typed consent names and design synchronization | Node.js 22.12+; Vite 8 for Design Kit authoring |
+| [`@1consent/cli`](packages/libs/cli/README.md) | Typed consent names and design synchronization | Node.js 22.12+; Vite 8 for Design Studio authoring |
 
 ## Install
 
@@ -97,7 +97,7 @@ If your site uses a CSP nonce, pass it to both the provider and the consent gate
 
 - [Next.js integration and server helpers](packages/libs/nextjs/README.md)
 - [React components and hooks](packages/libs/react/README.md)
-- [CLI and Design Kit](packages/libs/cli/README.md)
+- [CLI and Design Studio](packages/libs/cli/README.md)
 - [Report a bug](https://github.com/oneconsent/1consent-js/issues)
 - [Report a security vulnerability](SECURITY.md)
 
