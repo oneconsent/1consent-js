@@ -3,6 +3,16 @@
 Releases of the `sdk` line: `@1consent/react`, `@1consent/nextjs` and `@1consent/cli` release
 together at one version. Release tags are listed in [RELEASING.md](RELEASING.md).
 
+## 0.3.3
+
+- `@1consent/cli` creates a Design Studio workspace when you run `1c init`.
+- Design Studio updates the workspace switcher, layout controls, and appearance
+  inspector. Choose a visitor location in preview and define location presets in
+  `mocks/locations.json`. The theme toggle is now in the sidebar header, and
+  the header wraps on narrower windows while keeping keyboard focus visible.
+- `@1consent/react` and `@1consent/nextjs` share this version. Their public APIs and
+  peer requirements are unchanged.
+
 ## 0.3.2
 
 - The React fast path queues a returning visitor's saved Google Consent Mode

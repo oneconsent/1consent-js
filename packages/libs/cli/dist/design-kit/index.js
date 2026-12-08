@@ -5,8 +5,8 @@ var __export = (target, all) => {
 };
 
 // src/vite-plugin.ts
-import fs4 from "node:fs";
-import path4 from "node:path";
+import fs5 from "node:fs";
+import path5 from "node:path";
 import { fileURLToPath } from "node:url";
 
 // ../../contracts/dist/runtime-id-validation.js
@@ -55,6 +55,61 @@ function nativeLanguageName(code) {
 
 // ../../contracts/dist/runtime-config-data.js
 var ANALYTICS_MAX_TIME_TO_CONSENT_MS = 24 * 60 * 60 * 1e3;
+var CONSENT_DOWNGRADE_BEHAVIORS = ["reload", "none"];
+var CLOSE_MEANS_VALUES = ["dismiss", "reject"];
+var OUTSIDE_STATE_BEHAVIORS = ["none", "link_only"];
+var US_SENSITIVE_OPT_IN_STATES = [
+  "VA",
+  "CO",
+  "CT",
+  "MT",
+  "TX",
+  "OR",
+  "DE",
+  "NH",
+  "NJ",
+  "MN",
+  "NE",
+  "MD",
+  "TN",
+  "FL",
+  "IN",
+  "KY",
+  "RI"
+];
+var US_SENSITIVE_OPT_IN_STATES_PENDING = {
+  AL: "2027-05-01",
+  LA: "2027-01-01",
+  OK: "2027-01-01",
+  VT: "2028-01-01"
+};
+var US_SENSITIVE_CONSENT_INEFFECTIVE_STATES = ["MD"];
+function usSensitiveDataRule(visitorState, now) {
+  if (visitorState === void 0)
+    return "opt_in";
+  const state = visitorState.toUpperCase();
+  if (US_SENSITIVE_CONSENT_INEFFECTIVE_STATES.indexOf(state) !== -1)
+    return "no_consent";
+  if (US_SENSITIVE_OPT_IN_STATES.indexOf(state) !== -1)
+    return "opt_in";
+  const date5 = Object.hasOwn(US_SENSITIVE_OPT_IN_STATES_PENDING, state) ? US_SENSITIVE_OPT_IN_STATES_PENDING[state] : void 0;
+  return date5 !== void 0 && now >= Date.parse(`${date5}T00:00:00Z`) ? "opt_in" : "limit";
+}
+function applyGeoBehaviorOverride(config2, country) {
+  const overrides = config2.geoOverrides;
+  if (!overrides || !country)
+    return config2;
+  const override = overrides[country.toUpperCase()];
+  if (!override)
+    return config2;
+  const { geoOverrides: _drop, ...base } = config2;
+  return {
+    ...base,
+    ...override.showClose === void 0 ? {} : { showClose: override.showClose },
+    ...override.closeMeans === void 0 ? {} : { closeMeans: override.closeMeans },
+    ...override.consentDowngradeBehavior === void 0 ? {} : { consentDowngradeBehavior: override.consentDowngradeBehavior }
+  };
+}
 function isEffectivelyEssential(service) {
   return service.isEssential === true || service.category?.isEssential === true;
 }
@@ -78,6 +133,9 @@ function isOneConsentConfig(config2) {
   if (c.machine !== "P" && c.machine !== "S" && c.machine !== "D")
     return false;
   return true;
+}
+function isUsConfig(config2) {
+  return isOneConsentConfig(config2) && config2.framework.type === "us";
 }
 
 // ../../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/external.js
@@ -897,10 +955,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path5) {
-  if (!path5)
+function getElementAtPath(obj, path6) {
+  if (!path6)
     return obj;
-  return path5.reduce((acc, key) => acc?.[key], obj);
+  return path6.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -1240,11 +1298,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path5, issues) {
+function prefixIssues(path6, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path5);
+    iss.path.unshift(path6);
     return iss;
   });
 }
@@ -1706,16 +1764,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path5 = []) => {
+  const processError = (error63, path6 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else {
-        const fullpath = [...path5, ...issue2.path];
+        const fullpath = [...path6, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -1754,17 +1812,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path5 = []) => {
+  const processError = (error63, path6 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else {
-        const fullpath = [...path5, ...issue2.path];
+        const fullpath = [...path6, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -1803,8 +1861,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path5 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path5) {
+  const path6 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path6) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -18942,13 +19000,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path5 = ref.slice(1).split("/").filter(Boolean);
-  if (path5.length === 0) {
+  const path6 = ref.slice(1).split("/").filter(Boolean);
+  if (path6.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path5[0] === defsKey) {
-    const key = path5[1] === void 0 ? void 0 : decodeJSONPointerSegment(path5[1]);
+  if (path6[0] === defsKey) {
+    const key = path6[1] === void 0 ? void 0 : decodeJSONPointerSegment(path6[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -19840,9 +19898,12 @@ function designSourceFileKind(filename) {
 }
 
 // ../../contracts/dist/consent-policy-schema.js
+var CategoryTagSchema = external_exports.string().max(64).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/).refine((tag) => tag !== "constructor" && tag !== "prototype");
 var CategoryDefinitionSchema = external_exports.object({
   id: external_exports.string(),
   name: external_exports.string(),
+  tag: CategoryTagSchema.optional(),
+  publicId: external_exports.string().length(12).optional(),
   essential: external_exports.literal(true).optional()
 });
 var ServiceDefinitionSchema = external_exports.object({
@@ -19966,6 +20027,7 @@ function isDualAppearance(value) {
 var THEME_APPEARANCES = ["single", "dual"];
 var CASCADE_MODES = ["adaptive", "mobile-first", "desktop-first"];
 var THEME_BUTTON_STYLES = ["filled", "outline"];
+var THEME_SCROLLBAR_WIDTHS = ["thin", "auto"];
 function isInvalidThemeOutlineInk(value) {
   return /^(?:inherit|initial|unset|revert|revert-layer)$/i.test(value.trim()) || /\b(?:url|image|image-set|cross-fade|paint|(?:repeating-)?(?:linear|radial|conic)-gradient)\(/i.test(value);
 }
@@ -20187,6 +20249,11 @@ var inputTokensSchema = external_exports.object({
   disabledBorder: appearanceValueSchema(external_exports.string()).optional(),
   disabledText: appearanceValueSchema(external_exports.string()).optional()
 });
+var scrollbarTokensSchema = external_exports.object({
+  thumbColor: appearanceValueSchema(external_exports.string()),
+  trackColor: appearanceValueSchema(external_exports.string()).optional(),
+  width: external_exports.enum(THEME_SCROLLBAR_WIDTHS).optional()
+});
 var componentTokensSchema = external_exports.object({
   button: external_exports.object({
     variants: external_exports.object({
@@ -20211,7 +20278,8 @@ var componentTokensSchema = external_exports.object({
     disabledInactiveColor: appearanceValueSchema(external_exports.string()).optional(),
     disabledOpacity: external_exports.string().optional()
   }).optional(),
-  input: inputTokensSchema.optional()
+  input: inputTokensSchema.optional(),
+  scrollbar: scrollbarTokensSchema.optional()
 });
 var brandTokensSchema = external_exports.object({
   logoUrl: appearanceValueSchema(external_exports.string()).optional(),
@@ -20225,6 +20293,7 @@ var buttonVariantTokensOverrideSchema = buttonVariantTokensSchema.partial().stri
 var linkTokensOverrideSchema = componentTokensSchema.shape.link.partial().strict();
 var toggleTokensOverrideSchema = componentTokensSchema.shape.toggle.unwrap().partial().strict();
 var inputTokensOverrideSchema = inputTokensSchema.partial().strict();
+var scrollbarTokensOverrideSchema = scrollbarTokensSchema.partial().strict();
 var brandTokensOverrideSchema = brandTokensSchema.partial().strict();
 var themeTokenOverrideSchema = external_exports.object({
   globals: external_exports.object({
@@ -20245,7 +20314,8 @@ var themeTokenOverrideSchema = external_exports.object({
     }).strict().optional(),
     link: linkTokensOverrideSchema.optional(),
     toggle: toggleTokensOverrideSchema.optional(),
-    input: inputTokensOverrideSchema.optional()
+    input: inputTokensOverrideSchema.optional(),
+    scrollbar: scrollbarTokensOverrideSchema.optional()
   }).strict().optional(),
   brand: brandTokensOverrideSchema.optional()
 }).strict();
@@ -20296,6 +20366,12 @@ var tokenThemeConfigSchema = external_exports.object({
   components: componentTokensSchema,
   brand: brandTokensSchema.optional()
 });
+var suggestThemeChangesRequestSchema = external_exports.object({
+  message: external_exports.string().trim().min(1).max(2e3),
+  colorMode: external_exports.enum(["light", "dark"]),
+  currentConfig: tokenThemeConfigSchema.optional(),
+  attachedImage: external_exports.string().max(7e6).regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/).optional()
+}).strict();
 var THEME_RADIUS_FUNCTIONS = /* @__PURE__ */ new Set([
   "abs",
   "acos",
@@ -20377,10 +20453,10 @@ function isStorableThemeCssToken(value, allowQuotes = false) {
 var THEME_TOKEN_ROOTS = ["globals", "colors", "components"];
 var THEME_RADIUS_TOKEN_PATH = /(?:^|\.)globals\.radii\.(?:base|button|card)$/;
 var THEME_FONT_TOKEN_PATH = /(?:^|\.)globals\.typography\.(?:fontFamily|headingFont|buttonFont)$/;
-function isStorableThemeTokenAt(path5, value) {
-  if (THEME_RADIUS_TOKEN_PATH.test(path5))
+function isStorableThemeTokenAt(path6, value) {
+  if (THEME_RADIUS_TOKEN_PATH.test(path6))
     return isStorableThemeRadius(value);
-  return isStorableThemeCssToken(value, THEME_FONT_TOKEN_PATH.test(path5));
+  return isStorableThemeCssToken(value, THEME_FONT_TOKEN_PATH.test(path6));
 }
 function isThemeTokenBranch(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -20388,35 +20464,66 @@ function isThemeTokenBranch(value) {
 function heldThemeTokenValues(stored) {
   return stored.flatMap((value) => isThemeTokenBranch(value) ? [value.light, value.dark] : [value]);
 }
-function storedThemeTokenChild(stored, key, path5) {
+function storedThemeTokenChild(stored, key, path6) {
   if (!isThemeTokenBranch(stored))
     return stored;
   if ((key === "light" || key === "dark") && "light" in stored && "dark" in stored)
     return stored;
-  return stored[key] ?? (key === "button" && path5.endsWith("globals.radii") ? stored.base : void 0);
+  return stored[key] ?? (key === "button" && path6.endsWith("globals.radii") ? stored.base : void 0);
 }
-function unheldThemeTokens(next, stored, path5) {
+function unheldThemeTokens(next, stored, path6) {
   if (typeof next === "string")
-    return heldThemeTokenValues(stored).includes(next) ? [] : [{ path: path5, value: next }];
+    return heldThemeTokenValues(stored).includes(next) ? [] : [{ path: path6, value: next }];
   if (!isThemeTokenBranch(next))
     return [];
-  return Object.entries(next).flatMap(([key, value]) => unheldThemeTokens(value, stored.map((held) => storedThemeTokenChild(held, key, path5)), `${path5}.${key}`));
+  return Object.entries(next).flatMap(([key, value]) => unheldThemeTokens(value, stored.map((held) => storedThemeTokenChild(held, key, path6)), `${path6}.${key}`));
 }
-function unsafeThemeTokenPaths(next, stored, path5) {
-  return unheldThemeTokens(next, stored, path5).filter((token) => !isStorableThemeTokenAt(token.path, token.value)).map((token) => token.path);
+function unsafeThemeTokenPaths(next, stored, path6) {
+  return unheldThemeTokens(next, stored, path6).filter((token) => !isStorableThemeTokenAt(token.path, token.value)).map((token) => token.path);
 }
 var storableTokenThemeConfigSchema = tokenThemeConfigSchema.superRefine((config2, context) => {
   for (const root of THEME_TOKEN_ROOTS)
-    for (const path5 of unsafeThemeTokenPaths(config2[root], [], root))
+    for (const path6 of unsafeThemeTokenPaths(config2[root], [], root))
       context.addIssue({
         code: "custom",
-        path: path5.split("."),
+        path: path6.split("."),
         message: THEME_TOKEN_ERROR
       });
 });
 var THEME_OUTLINE_ERROR = "[ThemeStyle] Choose a solid Button color before using Outline.";
 var persistableTokenThemeConfigSchema = storableTokenThemeConfigSchema.refine((config2) => !hasInvalidThemeOutlineInk(config2), { message: THEME_OUTLINE_ERROR });
 var updatableTokenThemeConfigSchema = tokenThemeConfigSchema.refine((config2) => !hasInvalidThemeOutlineInk(config2), { message: THEME_OUTLINE_ERROR });
+
+// ../../contracts/dist/country.js
+var ISO_3166_ALPHA_2_CODES = `AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ
+BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ
+CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ
+DE DJ DK DM DO DZ
+EC EE EG EH ER ES ET
+FI FJ FK FM FO FR
+GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY
+HK HM HN HR HT HU
+ID IE IL IM IN IO IQ IR IS IT
+JE JM JO JP
+KE KG KH KI KM KN KP KR KW KY KZ
+LA LB LC LI LK LR LS LT LU LV LY
+MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ
+NA NC NE NF NG NI NL NO NP NR NU NZ
+OM
+PA PE PF PG PH PK PL PM PN PR PS PT PW PY
+QA
+RE RO RS RU RW
+SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ
+TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ
+UA UG UM US UY UZ
+VA VC VE VG VI VN VU
+WF WS
+YE YT
+ZA ZM ZW`.split(/\s+/);
+var ISO_3166_ALPHA_2_SET = new Set(ISO_3166_ALPHA_2_CODES);
+function isIso3166Alpha2CountryCode(value) {
+  return ISO_3166_ALPHA_2_SET.has(value);
+}
 
 // ../../contracts/dist/theme-corners.js
 var THEME_SURFACE_MAX_RADIUS_PX = 24;
@@ -20657,6 +20764,15 @@ function resolveThemeToCSS(config2, requestedMode) {
   if (config2.components.input) {
     emitComponentTokens(cssVariables, "--oc-input", config2.components.input, INPUT_VARIABLES, mode);
   }
+  if (config2.components.scrollbar) {
+    cssVariables["--oc-scrollbar-thumb"] = resolveAppearance(config2.components.scrollbar.thumbColor, mode);
+    if (config2.components.scrollbar.trackColor !== void 0) {
+      cssVariables["--oc-scrollbar-track"] = resolveAppearance(config2.components.scrollbar.trackColor, mode);
+    }
+    if (config2.components.scrollbar.width !== void 0) {
+      cssVariables["--oc-scrollbar-width"] = config2.components.scrollbar.width;
+    }
+  }
   if (config2.brand?.logoUrl) {
     const logoUrl = resolveAppearance(config2.brand.logoUrl, mode);
     if (logoUrl) {
@@ -20714,6 +20830,67 @@ function resolveLocalizedCopyWithLocale(copy, locale) {
   return void 0;
 }
 
+// ../../contracts/dist/us-subdivisions.js
+var US_SUBDIVISION_CODES = [
+  "AL",
+  "AK",
+  "AZ",
+  "AR",
+  "CA",
+  "CO",
+  "CT",
+  "DE",
+  "DC",
+  "FL",
+  "GA",
+  "HI",
+  "ID",
+  "IL",
+  "IN",
+  "IA",
+  "KS",
+  "KY",
+  "LA",
+  "ME",
+  "MD",
+  "MA",
+  "MI",
+  "MN",
+  "MS",
+  "MO",
+  "MT",
+  "NE",
+  "NV",
+  "NH",
+  "NJ",
+  "NM",
+  "NY",
+  "NC",
+  "ND",
+  "OH",
+  "OK",
+  "OR",
+  "PA",
+  "RI",
+  "SC",
+  "SD",
+  "TN",
+  "TX",
+  "UT",
+  "VT",
+  "VA",
+  "WA",
+  "WV",
+  "WI",
+  "WY",
+  "AS",
+  "GU",
+  "MP",
+  "PR",
+  "UM",
+  "VI"
+];
+
 // ../../contracts/dist/customer-design-version.js
 function isRecord2(value) {
   return typeof value === "object" && value !== null;
@@ -20737,6 +20914,95 @@ function isBannerDesignWorkspace(value) {
       return false;
     }
   });
+}
+
+// ../../contracts/dist/us-privacy-coverage.js
+var US_PRIVACY_LAW_STATES_IN_FORCE = [
+  "CA",
+  "CO",
+  "CT",
+  "DE",
+  "FL",
+  "IA",
+  "IN",
+  "KY",
+  "MD",
+  "MN",
+  "MT",
+  "NE",
+  "NH",
+  "NJ",
+  "OR",
+  "RI",
+  "TN",
+  "TX",
+  "UT",
+  "VA"
+];
+var US_PRIVACY_LAW_STATES_PENDING = {
+  AL: "2027-05-01",
+  LA: "2027-01-01",
+  OK: "2027-01-01",
+  VT: "2028-01-01"
+};
+function pendingEffectiveAt(state) {
+  const date5 = Object.hasOwn(US_PRIVACY_LAW_STATES_PENDING, state) ? US_PRIVACY_LAW_STATES_PENDING[state] : void 0;
+  return date5 === void 0 ? void 0 : Date.parse(`${date5}T00:00:00Z`);
+}
+function isUsStateCovered(region, now) {
+  if (region === void 0)
+    return true;
+  const state = region.toUpperCase();
+  if (!US_SUBDIVISION_CODES.includes(state))
+    return true;
+  if (US_PRIVACY_LAW_STATES_IN_FORCE.includes(state))
+    return true;
+  const effectiveAt = pendingEffectiveAt(state);
+  return effectiveAt !== void 0 && now >= effectiveAt;
+}
+function usStateCacheVariant(region, now) {
+  const base = `US-${region}`;
+  if (pendingEffectiveAt(region.toUpperCase()) === void 0)
+    return base;
+  return `${base}.${isUsStateCovered(region, now) ? "covered" : "pending"}`;
+}
+
+// ../../contracts/dist/geo-snippet.js
+function usSensitiveGateByState(config2) {
+  return config2.us?.sensitivePIInUse === true && config2.us.sensitiveDataModel !== "limit_everywhere";
+}
+function usStateGeoEnabled(config2) {
+  return config2.framework.type.toLowerCase() === "us" && (config2.us?.stateGeo === true || usSensitiveGateByState(config2) || config2.outsideStateBehavior !== void 0);
+}
+function geoCacheVariant(config2, visitorGeo, treatment, now = Date.now()) {
+  const country = visitorGeo?.country;
+  if (!country)
+    return "";
+  const variants = [config2, ...treatment ? [treatment] : []];
+  if (variants.some(usStateGeoEnabled) && country === "US" && visitorGeo?.region) {
+    return usStateCacheVariant(visitorGeo.region, now);
+  }
+  if (variants.some((variant) => variant.geoOverrides?.[country.toUpperCase()])) {
+    return country.toUpperCase();
+  }
+  return "";
+}
+function resolveBootstrapGeo(config2, visitorGeo, treatment, now = Date.now()) {
+  const country = visitorGeo?.country;
+  if (!country || !geoCacheVariant(config2, visitorGeo, treatment, now))
+    return void 0;
+  const variants = [config2, ...treatment ? [treatment] : []];
+  const usStateApplies = variants.some(usStateGeoEnabled) && country === "US" && !!visitorGeo?.region;
+  const geo = usStateApplies && visitorGeo?.region ? { country, region: visitorGeo.region } : { country };
+  if (usStateApplies && visitorGeo?.region && variants.some((variant) => usStateGeoEnabled(variant) && usSensitiveGateByState(variant))) {
+    const rule = usSensitiveDataRule(visitorGeo.region, now);
+    geo.sensitiveOptIn = rule !== "limit";
+    geo.sensitiveNoConsent = rule === "no_consent";
+  }
+  if (usStateApplies && variants.some((variant) => usStateGeoEnabled(variant) && variant.outsideStateBehavior !== void 0)) {
+    geo.usStateCovered = isUsStateCovered(visitorGeo?.region, now);
+  }
+  return geo;
 }
 
 // ../../contracts/dist/tcf-device-storage.js
@@ -27798,27 +28064,27 @@ var AppearanceParamError = class extends Error {
 function isRecord4(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function assertKnownKeys(value, known, path5) {
+function assertKnownKeys(value, known, path6) {
   const unknown2 = Object.keys(value).filter((key) => !known.includes(key));
   if (unknown2.length > 0) {
     throw new AppearanceParamError(
-      `${path5} has unknown field(s) ${unknown2.map((key) => `"${key}"`).join(", ")}`
+      `${path6} has unknown field(s) ${unknown2.map((key) => `"${key}"`).join(", ")}`
     );
   }
 }
-function oneOf(values, value, path5) {
+function oneOf(values, value, path6) {
   if (value === void 0) return void 0;
   const match = values.find((candidate) => candidate === value);
   if (match === void 0) {
     throw new AppearanceParamError(
-      `${path5} must be one of ${values.map((v) => `"${v}"`).join(", ")}; received ${JSON.stringify(value)}`
+      `${path6} must be one of ${values.map((v) => `"${v}"`).join(", ")}; received ${JSON.stringify(value)}`
     );
   }
   return match;
 }
-function bool(value, path5) {
+function bool(value, path6) {
   if (value === void 0 || typeof value === "boolean") return value;
-  throw new AppearanceParamError(`${path5} must be a boolean; received ${JSON.stringify(value)}`);
+  throw new AppearanceParamError(`${path6} must be a boolean; received ${JSON.stringify(value)}`);
 }
 function definedEntries(entries) {
   const result = {};
@@ -30477,7 +30743,7 @@ function compileNodes(nodes, locate, positions) {
           continue;
         }
         const [, pathStr] = match;
-        const path5 = parseBinding(pathStr);
+        const path6 = parseBinding(pathStr);
         const body = [];
         i++;
         let foundEnd = false;
@@ -30500,7 +30766,7 @@ function compileNodes(nodes, locate, positions) {
         const compiledBody = compileNodes(body, locate, positions);
         result.push({
           t: isNegated ? "if-not" : "if",
-          path: path5,
+          path: path6,
           body: compiledBody
         });
         i++;
@@ -30994,7 +31260,7 @@ function compileDesign(design, theme) {
 function loadThemeCSS(theme) {
   const read = readThemeTokens(theme);
   if (!read.ok) {
-    console.error(`[Design Kit] ${theme.tokensFile}: ${read.error}`);
+    console.error(`[Design Studio] ${theme.tokensFile}: ${read.error}`);
     return "";
   }
   return tokensToCSSVars(read.tokens);
@@ -31023,7 +31289,7 @@ function tokensToCSSVars(tokens) {
   if (isRecord5(meta3) && "version" in meta3) {
     const parsed = tokenThemeConfigSchema.safeParse(tokens);
     if (!parsed.success) {
-      console.error("[Design Kit] Invalid token theme config:", parsed.error);
+      console.error("[Design Studio] Invalid token theme config:", parsed.error);
       return "";
     }
     const config2 = parsed.data;
@@ -31522,6 +31788,262 @@ async function inspectFrameTarget(input2, dependencies = {}) {
   return { blocked: true, reason: "The site could not be checked." };
 }
 
+// src/location-mocks.ts
+import fs3 from "node:fs";
+import path2 from "node:path";
+var LOCATION_MOCKS_RELATIVE_PATH = "mocks/locations.json";
+var ROOT_KEYS = ["locations"];
+var PRESET_KEYS = [
+  "id",
+  "label",
+  "country",
+  "region",
+  "framework",
+  "behavior",
+  "outsideStateBehavior"
+];
+var BEHAVIOR_KEYS = ["showClose", "closeMeans", "consentDowngradeBehavior"];
+var LOCATION_ID_PATTERN = /^[a-z0-9][a-z0-9_-]*$/u;
+var FRAMEWORK_ID_PATTERN = /^[a-z0-9][a-z0-9_-]*$/iu;
+var REGION_CODE_PATTERN = /^[A-Z0-9]{1,3}$/u;
+function findUnknownKeys(record3, allowed) {
+  return Object.keys(record3).filter((key) => !allowed.includes(key));
+}
+function matchEnum(values, candidate) {
+  return values.find((item) => item === candidate);
+}
+function parseBehaviorOverride(raw, prefix) {
+  if (!isPlainRecord(raw)) {
+    return { ok: false, error: `${prefix}: must be an object.` };
+  }
+  const unknown2 = findUnknownKeys(raw, BEHAVIOR_KEYS);
+  if (unknown2.length > 0) {
+    return {
+      ok: false,
+      error: `${prefix}: unknown field(s) ${unknown2.map((key) => `"${key}"`).join(", ")}.`
+    };
+  }
+  const behavior = {};
+  if (raw.showClose !== void 0) {
+    if (typeof raw.showClose !== "boolean") {
+      return { ok: false, error: `${prefix}.showClose: must be a boolean.` };
+    }
+    behavior.showClose = raw.showClose;
+  }
+  if (raw.closeMeans !== void 0) {
+    const closeMeans = matchEnum(CLOSE_MEANS_VALUES, raw.closeMeans);
+    if (closeMeans === void 0) {
+      return {
+        ok: false,
+        error: `${prefix}.closeMeans: must be one of ${CLOSE_MEANS_VALUES.map((v) => `"${v}"`).join(", ")}.`
+      };
+    }
+    behavior.closeMeans = closeMeans;
+  }
+  if (raw.consentDowngradeBehavior !== void 0) {
+    const downgrade = matchEnum(
+      CONSENT_DOWNGRADE_BEHAVIORS,
+      raw.consentDowngradeBehavior
+    );
+    if (downgrade === void 0) {
+      return {
+        ok: false,
+        error: `${prefix}.consentDowngradeBehavior: must be one of ${CONSENT_DOWNGRADE_BEHAVIORS.map((v) => `"${v}"`).join(", ")}.`
+      };
+    }
+    behavior.consentDowngradeBehavior = downgrade;
+  }
+  return { ok: true, value: behavior };
+}
+function parseLocationPreset(raw, index, seenIds) {
+  const prefix = `locations.${index}`;
+  if (!isPlainRecord(raw)) {
+    return { ok: false, error: `${prefix}: must be an object.` };
+  }
+  const unknown2 = findUnknownKeys(raw, PRESET_KEYS);
+  if (unknown2.length > 0) {
+    return {
+      ok: false,
+      error: `${prefix}: unknown field(s) ${unknown2.map((key) => `"${key}"`).join(", ")}.`
+    };
+  }
+  if (typeof raw.id !== "string" || !LOCATION_ID_PATTERN.test(raw.id)) {
+    return {
+      ok: false,
+      error: `${prefix}.id: must be a lowercase slug (letters, digits, "-" or "_").`
+    };
+  }
+  if (seenIds.has(raw.id)) {
+    return { ok: false, error: `${prefix}.id: duplicate location id "${raw.id}".` };
+  }
+  seenIds.add(raw.id);
+  if (typeof raw.label !== "string" || raw.label.trim() === "") {
+    return { ok: false, error: `${prefix}.label: must be a non-empty string.` };
+  }
+  let country;
+  if (raw.country === null) {
+    country = null;
+  } else if (typeof raw.country === "string" && isIso3166Alpha2CountryCode(raw.country)) {
+    country = raw.country;
+  } else {
+    return {
+      ok: false,
+      error: `${prefix}.country: must be an assigned uppercase ISO 3166-1 alpha-2 code or null.`
+    };
+  }
+  const preset = {
+    id: raw.id,
+    label: raw.label.trim(),
+    country
+  };
+  if (raw.region !== void 0) {
+    if (country === null) {
+      return { ok: false, error: `${prefix}.region: requires a country code.` };
+    }
+    if (typeof raw.region !== "string" || !REGION_CODE_PATTERN.test(raw.region)) {
+      return {
+        ok: false,
+        error: `${prefix}.region: must be an uppercase subdivision code (e.g. "CA").`
+      };
+    }
+    if (country === "US" && !US_SUBDIVISION_CODES.includes(raw.region)) {
+      return {
+        ok: false,
+        error: `${prefix}.region: "${raw.region}" is not a valid US subdivision code.`
+      };
+    }
+    preset.region = raw.region;
+  }
+  if (raw.framework !== void 0) {
+    if (typeof raw.framework !== "string" || !FRAMEWORK_ID_PATTERN.test(raw.framework)) {
+      return {
+        ok: false,
+        error: `${prefix}.framework: must be a valid mock framework folder id.`
+      };
+    }
+    preset.framework = raw.framework;
+  }
+  if (raw.behavior !== void 0) {
+    const parsedBehavior = parseBehaviorOverride(raw.behavior, `${prefix}.behavior`);
+    if (!parsedBehavior.ok) return parsedBehavior;
+    preset.behavior = parsedBehavior.value;
+  }
+  if (raw.outsideStateBehavior !== void 0) {
+    const outside = matchEnum(
+      OUTSIDE_STATE_BEHAVIORS,
+      raw.outsideStateBehavior
+    );
+    if (outside === void 0) {
+      return {
+        ok: false,
+        error: `${prefix}.outsideStateBehavior: must be one of ${OUTSIDE_STATE_BEHAVIORS.map((v) => `"${v}"`).join(", ")}.`
+      };
+    }
+    preset.outsideStateBehavior = outside;
+  }
+  return { ok: true, value: preset };
+}
+function parseLocationMocks(raw) {
+  if (!isPlainRecord(raw)) {
+    return { ok: false, error: "Expected a JSON object with a locations array." };
+  }
+  const unknown2 = findUnknownKeys(raw, ROOT_KEYS);
+  if (unknown2.length > 0) {
+    return {
+      ok: false,
+      error: `Unknown field(s) ${unknown2.map((key) => `"${key}"`).join(", ")}.`
+    };
+  }
+  if (!Array.isArray(raw.locations)) {
+    return { ok: false, error: "locations: must be an array." };
+  }
+  const seenIds = /* @__PURE__ */ new Set();
+  const locations = [];
+  for (let index = 0; index < raw.locations.length; index++) {
+    const parsed = parseLocationPreset(raw.locations[index], index, seenIds);
+    if (!parsed.ok) return parsed;
+    locations.push(parsed.value);
+  }
+  return { ok: true, locations };
+}
+function readLocationMocks(workspaceRoot) {
+  const filePath = path2.join(workspaceRoot, "mocks", "locations.json");
+  if (!fs3.existsSync(filePath)) {
+    return {
+      file: LOCATION_MOCKS_RELATIVE_PATH,
+      exists: false,
+      locations: [],
+      error: null
+    };
+  }
+  let rawText;
+  try {
+    rawText = fs3.readFileSync(filePath, "utf8");
+  } catch (error62) {
+    const message = error62 instanceof Error ? error62.message : String(error62);
+    return {
+      file: LOCATION_MOCKS_RELATIVE_PATH,
+      exists: true,
+      locations: [],
+      error: `Could not read file: ${message}`
+    };
+  }
+  let parsedJson;
+  try {
+    parsedJson = JSON.parse(rawText);
+  } catch (error62) {
+    const message = error62 instanceof Error ? error62.message : String(error62);
+    return {
+      file: LOCATION_MOCKS_RELATIVE_PATH,
+      exists: true,
+      locations: [],
+      error: `Invalid JSON: ${message}`
+    };
+  }
+  const validated = parseLocationMocks(parsedJson);
+  if (!validated.ok) {
+    return {
+      file: LOCATION_MOCKS_RELATIVE_PATH,
+      exists: true,
+      locations: [],
+      error: validated.error
+    };
+  }
+  return {
+    file: LOCATION_MOCKS_RELATIVE_PATH,
+    exists: true,
+    locations: validated.locations,
+    error: null
+  };
+}
+function findLocationPreset(locations, id) {
+  return locations.find((preset) => preset.id === id) ?? null;
+}
+function applyLocationPreset(config2, preset) {
+  if (!preset) return config2;
+  let next = applyGeoBehaviorOverride(config2, preset.country ?? void 0);
+  if (preset.behavior) {
+    const { showClose, closeMeans, consentDowngradeBehavior } = preset.behavior;
+    next = {
+      ...next,
+      ...showClose !== void 0 ? { showClose } : {},
+      ...closeMeans !== void 0 ? { closeMeans } : {},
+      ...consentDowngradeBehavior !== void 0 ? { consentDowngradeBehavior } : {}
+    };
+  }
+  if (isUsConfig(next) && preset.outsideStateBehavior !== void 0) {
+    next = { ...next, outsideStateBehavior: preset.outsideStateBehavior };
+  }
+  return next;
+}
+function resolveLocationSandboxGeo(config2, preset, now = Date.now()) {
+  if (!preset?.country) return void 0;
+  const baseGeo = preset.region ? { country: preset.country, region: preset.region } : { country: preset.country };
+  const snippetConfig = isUsConfig(config2) && preset.country === "US" && preset.region ? { ...config2, us: { ...config2.us, stateGeo: true } } : config2;
+  const enriched = resolveBootstrapGeo(snippetConfig, baseGeo, void 0, now);
+  return enriched ? { ...baseGeo, ...enriched } : baseGeo;
+}
+
 // src/mock-config.ts
 import { randomBytes } from "node:crypto";
 function resolveMockServiceId(config2, frameworkId, publicId2) {
@@ -31541,20 +32063,20 @@ function parseMockConfigModule(module, source) {
   const exported = isPlainRecord(module) && "default" in module ? module.default : module;
   if (!isConfigFactory(exported)) {
     throw new Error(
-      `[Design Kit] ${source} must default-export a function returning OneConsentConfig.`
+      `[Design Studio] ${source} must default-export a function returning OneConsentConfig.`
     );
   }
   let config2;
   try {
     config2 = exported();
   } catch (error62) {
-    throw new Error(`[Design Kit] ${source} threw while creating its mock config.`, {
+    throw new Error(`[Design Studio] ${source} threw while creating its mock config.`, {
       cause: error62
     });
   }
   if (!isOneConsentConfig(config2)) {
     throw new Error(
-      `[Design Kit] ${source} did not return a valid OneConsentConfig. Check the required runtime fields and locale values.`
+      `[Design Studio] ${source} did not return a valid OneConsentConfig. Check the required runtime fields and locale values.`
     );
   }
   const configured = config2.cmp.serviceIds ?? {};
@@ -31562,7 +32084,7 @@ function parseMockConfigModule(module, source) {
   const configuredIds = Object.values(configured);
   if (!isPlainRecord(configured) || services.size !== config2.services.length || Object.keys(configured).some((id) => !services.has(id)) || !configuredIds.every(isPublicServiceId) || new Set(configuredIds).size !== configuredIds.length) {
     throw new Error(
-      `[Design Kit] ${source} has invalid or duplicate service route identities.`
+      `[Design Studio] ${source} has invalid or duplicate service route identities.`
     );
   }
   const used = new Set(configuredIds);
@@ -31603,7 +32125,7 @@ function mockServiceDisplayName(module, serviceId2) {
   const name = isPlainRecord(service) ? service.name : void 0;
   if (typeof name !== "string" || name.trim() === "")
     throw new Error(
-      `[Design Kit] Author a primary-locale vendors.services[${serviceId2}].name before opening its disclosure.`
+      `[Design Studio] Author a primary-locale vendors.services[${serviceId2}].name before opening its disclosure.`
     );
   return name;
 }
@@ -31635,21 +32157,21 @@ function createMockConfigCache(loadSource) {
 }
 
 // src/scanner.ts
-import fs3 from "node:fs";
-import path2 from "node:path";
+import fs4 from "node:fs";
+import path3 from "node:path";
 function scanWorkspace(root) {
-  const designsDir = path2.join(root, "designs");
-  const themesDir = path2.join(root, "themes");
+  const designsDir = path3.join(root, "designs");
+  const themesDir = path3.join(root, "themes");
   return {
-    designs: fs3.existsSync(designsDir) ? scanDesigns(designsDir) : [],
-    themes: fs3.existsSync(themesDir) ? scanThemes(themesDir) : []
+    designs: fs4.existsSync(designsDir) ? scanDesigns(designsDir) : [],
+    themes: fs4.existsSync(themesDir) ? scanThemes(themesDir) : []
   };
 }
 function scanDesigns(dir) {
   const entries = [];
   for (const name of readdirSafe(dir)) {
-    const designDir = path2.join(dir, name);
-    if (!fs3.statSync(designDir).isDirectory()) continue;
+    const designDir = path3.join(dir, name);
+    if (!fs4.statSync(designDir).isDirectory()) continue;
     const viewFile = findFile(designDir, ["main.1cl.html", "index.1cl.html"]);
     if (viewFile) {
       const styleFile = findFile(designDir, ["styles.css", "style.css"]);
@@ -31670,14 +32192,14 @@ function scanDesigns(dir) {
         ...managedMetadata(designDir)
       });
     } else {
-      const sharedDir = path2.join(designDir, "_shared");
-      const sharedStyle = fs3.existsSync(sharedDir) ? findFile(sharedDir, ["styles.css", "style.css"]) : null;
-      const sharedVars = fs3.existsSync(sharedDir) ? findFile(sharedDir, ["vars.css"]) : null;
-      const sharedPartials = fs3.existsSync(sharedDir) ? scanCollectionPartials(sharedDir, { frameworkFolder: false }) : [];
+      const sharedDir = path3.join(designDir, "_shared");
+      const sharedStyle = fs4.existsSync(sharedDir) ? findFile(sharedDir, ["styles.css", "style.css"]) : null;
+      const sharedVars = fs4.existsSync(sharedDir) ? findFile(sharedDir, ["vars.css"]) : null;
+      const sharedPartials = fs4.existsSync(sharedDir) ? scanCollectionPartials(sharedDir, { frameworkFolder: false }) : [];
       for (const sub of readdirSafe(designDir)) {
         if (sub.startsWith("_")) continue;
-        const subDir = path2.join(designDir, sub);
-        if (!fs3.statSync(subDir).isDirectory()) continue;
+        const subDir = path3.join(designDir, sub);
+        if (!fs4.statSync(subDir).isDirectory()) continue;
         const subView = findFile(subDir, ["main.1cl.html", "index.1cl.html"]);
         if (!subView) continue;
         const subStyle = findFile(subDir, ["styles.css", "style.css"]) ?? sharedStyle;
@@ -31696,8 +32218,8 @@ function scanDesigns(dir) {
           styleFile: subStyle,
           varsFile: subVars,
           partials: dedupePartials(subPartials),
-          ...detailsSplitSources(subDir, fs3.existsSync(sharedDir) ? sharedDir : null),
-          ...reservedDesignFiles(subDir, fs3.existsSync(sharedDir) ? sharedDir : null),
+          ...detailsSplitSources(subDir, fs4.existsSync(sharedDir) ? sharedDir : null),
+          ...reservedDesignFiles(subDir, fs4.existsSync(sharedDir) ? sharedDir : null),
           framework: sub,
           ...managedMetadata(subDir)
         });
@@ -31716,7 +32238,7 @@ function detailsSplitSources(dir, sharedDir) {
 }
 function reservedDesignFiles(dir, sharedDir) {
   const reserved = [dir, sharedDir].flatMap(
-    (folder) => folder ? readdirSafe(folder).filter((name) => designViewVariantArtifactFile(name) !== null).map((name) => path2.join(folder, name)) : []
+    (folder) => folder ? readdirSafe(folder).filter((name) => designViewVariantArtifactFile(name) !== null).map((name) => path3.join(folder, name)) : []
   );
   return reserved.length > 0 ? { reservedFiles: reserved } : {};
 }
@@ -31730,7 +32252,7 @@ function scanCollectionPartials(dir, options) {
     if (file2.endsWith(".1cl.html") && file2 !== "main.1cl.html" && file2 !== "index.1cl.html") {
       partials.push({
         name: file2.replace(".1cl.html", ""),
-        file: path2.join(dir, file2)
+        file: path3.join(dir, file2)
       });
     }
   }
@@ -31741,14 +32263,14 @@ function dedupePartials(partials) {
   return [...map2.values()];
 }
 function scanPartials(designDir) {
-  const partialsDir = path2.join(designDir, "partials");
-  if (!fs3.existsSync(partialsDir)) return [];
+  const partialsDir = path3.join(designDir, "partials");
+  if (!fs4.existsSync(partialsDir)) return [];
   const partials = [];
   for (const file2 of readdirSafe(partialsDir)) {
     if (file2.endsWith(".1cl.html")) {
       partials.push({
         name: file2.replace(".1cl.html", ""),
-        file: path2.join(partialsDir, file2)
+        file: path3.join(partialsDir, file2)
       });
     }
   }
@@ -31757,8 +32279,8 @@ function scanPartials(designDir) {
 function scanThemes(dir) {
   const entries = [];
   for (const name of readdirSafe(dir)) {
-    const themeDir = path2.join(dir, name);
-    if (!fs3.statSync(themeDir).isDirectory()) continue;
+    const themeDir = path3.join(dir, name);
+    if (!fs4.statSync(themeDir).isDirectory()) continue;
     const tokensFile = findFile(themeDir, ["tokens.json", "theme.json"]);
     if (tokensFile) {
       entries.push({ name, dir: themeDir, tokensFile });
@@ -31768,24 +32290,24 @@ function scanThemes(dir) {
 }
 function findFile(dir, candidates) {
   for (const name of candidates) {
-    const file2 = path2.join(dir, name);
-    if (fs3.existsSync(file2)) return file2;
+    const file2 = path3.join(dir, name);
+    if (fs4.existsSync(file2)) return file2;
   }
   return null;
 }
 function readdirSafe(dir) {
   try {
-    return fs3.readdirSync(dir).filter((f) => !f.startsWith("."));
+    return fs4.readdirSync(dir).filter((f) => !f.startsWith("."));
   } catch {
     return [];
   }
 }
 function managedMetadata(dir) {
-  const metadataPath = path2.join(dir, "banner.design.json");
-  if (!fs3.existsSync(metadataPath)) return {};
-  const parsed = JSON.parse(fs3.readFileSync(metadataPath, "utf-8"));
+  const metadataPath = path3.join(dir, "banner.design.json");
+  if (!fs4.existsSync(metadataPath)) return {};
+  const parsed = JSON.parse(fs4.readFileSync(metadataPath, "utf-8"));
   if (!isBannerDesignWorkspace(parsed))
-    throw new Error("[Design Kit] Invalid managed banner metadata; run 1c pull again");
+    throw new Error("[Design Studio] Invalid managed banner metadata; run 1c pull again");
   const metadata = parsed;
   return { managedViews: metadata.managedViews, framework: metadata.framework };
 }
@@ -31850,9 +32372,9 @@ async function loadVendorDisclosure(module, vendorId, dependencies = {}) {
 }
 
 // src/workspace-report.ts
-import path3 from "node:path";
+import path4 from "node:path";
 function relativeFile(root, file2) {
-  return file2 === null ? null : path3.relative(root, file2).split(path3.sep).join("/");
+  return file2 === null ? null : path4.relative(root, file2).split(path4.sep).join("/");
 }
 function reportDiagnostic(root, diagnostic) {
   return { ...diagnostic, file: relativeFile(root, diagnostic.file) };
@@ -31876,7 +32398,7 @@ function reportDesigns(root, designs, officialDesigns) {
     const compiled = compileDesign(design, null);
     const split = officialDesigns && design.detailsSplit ? compileDetailsSplit(design.dir, design.detailsSplit, null) : null;
     const reserved = officialDesigns ? [] : (design.reservedFiles ?? []).map((file2) => ({
-      message: `${path3.basename(file2)}: this file name is reserved. Rename or remove this file.`,
+      message: `${path4.basename(file2)}: this file name is reserved. Rename or remove this file.`,
       file: file2,
       line: null,
       col: null
@@ -31889,7 +32411,7 @@ function reportDesigns(root, designs, officialDesigns) {
     const warnings = [
       ...compiled.warnings,
       ...officialDesigns && design.detailsSplitStylesheetOnly ? [
-        `${path3.basename(design.detailsSplitStylesheetOnly)} has no details-split.1cl.html beside it, so it builds nothing.`
+        `${path4.basename(design.detailsSplitStylesheetOnly)} has no details-split.1cl.html beside it, so it builds nothing.`
       ] : []
     ];
     const files = [
@@ -32014,7 +32536,7 @@ function sendJson(res, status, body) {
 }
 function errorMessage(error62) {
   const message = (error62 instanceof Error ? error62.message : String(error62)).replace(
-    /^\[Design Kit\] /u,
+    /^\[Design (?:Studio|Kit)\] /u,
     ""
   );
   return error62 instanceof Error && error62.cause !== void 0 ? `${message} ${errorMessage(error62.cause)}` : message;
@@ -32028,15 +32550,42 @@ function createDesignKitPlugin(options = {}) {
   let server = null;
   let lastCompiled = null;
   let runtimeSource = null;
+  let cachedWorkspaceScan = null;
+  let cachedLocationMocks = null;
+  const compiledDesignCache = /* @__PURE__ */ new Map();
+  const compiledSplitCache = /* @__PURE__ */ new Map();
+  const themeCssCache = /* @__PURE__ */ new Map();
   const appConfigCache = createMockConfigCache(readMockConfig);
+  function invalidateDesignCaches() {
+    cachedWorkspaceScan = null;
+    compiledDesignCache.clear();
+    compiledSplitCache.clear();
+    themeCssCache.clear();
+  }
+  function getLocationMocks() {
+    cachedLocationMocks ??= readLocationMocks(workspaceRoot);
+    return cachedLocationMocks;
+  }
+  function getWorkspaceScan() {
+    cachedWorkspaceScan ??= scanWorkspace(workspaceRoot);
+    return cachedWorkspaceScan;
+  }
+  function getThemeCss(theme) {
+    if (!theme) return null;
+    const cached2 = themeCssCache.get(theme.tokensFile);
+    if (cached2 !== void 0) return cached2;
+    const css = loadThemeCSS(theme) || null;
+    themeCssCache.set(theme.tokensFile, css);
+    return css;
+  }
   function parseMockFrameworks(workspaceRoot2) {
-    const mocksDir = path4.join(workspaceRoot2, "mocks");
-    if (!fs4.existsSync(mocksDir)) return [];
-    const folders = fs4.readdirSync(mocksDir, { withFileTypes: true }).filter((dirent) => dirent.isDirectory()).map((dirent) => dirent.name);
+    const mocksDir = path5.join(workspaceRoot2, "mocks");
+    if (!fs5.existsSync(mocksDir)) return [];
+    const folders = fs5.readdirSync(mocksDir, { withFileTypes: true }).filter((dirent) => dirent.isDirectory()).map((dirent) => dirent.name);
     return folders.map((f) => ({ id: f, label: FRAMEWORK_LABELS[f] ?? f.toUpperCase() }));
   }
   function mockConfigPath(frameworkId) {
-    return path4.join(workspaceRoot, "mocks", frameworkId, "config.ts");
+    return path5.join(workspaceRoot, "mocks", frameworkId, "config.ts");
   }
   async function inspectMockConfig(frameworkId) {
     try {
@@ -32048,20 +32597,20 @@ function createDesignKitPlugin(options = {}) {
   async function loadMockConfig(frameworkId) {
     const { config: config2, error: error62 } = await inspectMockConfig(frameworkId);
     if (error62)
-      console.warn(`[Design Kit] Failed to load mock config for ${frameworkId}: ${error62}`);
+      console.warn(`[Design Studio] Failed to load mock config for ${frameworkId}: ${error62}`);
     return config2;
   }
   async function readMockConfig(frameworkId) {
     if (!frameworkId) return null;
     const p = mockConfigPath(frameworkId);
-    if (!fs4.existsSync(p) || !server) return null;
+    if (!fs5.existsSync(p) || !server) return null;
     const module = await server.ssrLoadModule(p, { fixStacktrace: true });
     return parseMockConfigModule(module, relativeFile(workspaceRoot, p) ?? p);
   }
   async function loadLocaleModule(frameworkId, code) {
-    const p = path4.join(workspaceRoot, "mocks", frameworkId, "i18n", `${code}.ts`);
-    if (!fs4.existsSync(p)) throw new Error(`${relativeFile(workspaceRoot, p)} is missing.`);
-    if (!server) throw new Error("The Design Kit server isn't running.");
+    const p = path5.join(workspaceRoot, "mocks", frameworkId, "i18n", `${code}.ts`);
+    if (!fs5.existsSync(p)) throw new Error(`${relativeFile(workspaceRoot, p)} is missing.`);
+    if (!server) throw new Error("The Design Studio server isn't running.");
     return localeContent(await server.ssrLoadModule(p, { fixStacktrace: true }));
   }
   async function reportLanguages(frameworkId) {
@@ -32098,7 +32647,7 @@ function createDesignKitPlugin(options = {}) {
     return Promise.all(
       parseMockFrameworks(workspaceRoot).map(async ({ id }) => {
         const file2 = mockConfigPath(id);
-        const exists = fs4.existsSync(file2);
+        const exists = fs5.existsSync(file2);
         const { config: config2, error: error62 } = exists ? await inspectMockConfig(id) : { config: null, error: null };
         return {
           framework: id,
@@ -32114,16 +32663,74 @@ function createDesignKitPlugin(options = {}) {
     name: "1consent-design-kit",
     enforce: "pre",
     configResolved(config2) {
-      workspaceRoot = fs4.realpathSync(options.root ?? config2.root);
+      workspaceRoot = fs5.realpathSync(options.root ?? config2.root);
     },
     configureServer(dev) {
       server = dev;
-      const dirname = path4.dirname(fileURLToPath(import.meta.url));
-      const artifactRoot = fs4.existsSync(path4.resolve(dirname, "runtime.js")) ? dirname : path4.resolve(dirname, "../dist");
-      const uiDistPath = path4.resolve(artifactRoot, "ui");
-      runtimeSource = fs4.readFileSync(path4.resolve(artifactRoot, "runtime.js"), "utf8");
+      const rawRoot = options.root ?? dev.config.root;
+      const isWatchedDesignOrTheme = (changedFile) => {
+        const roots = /* @__PURE__ */ new Set([workspaceRoot, path5.resolve(rawRoot)]);
+        const candidates = [path5.resolve(changedFile)];
+        try {
+          candidates.push(fs5.realpathSync(changedFile));
+        } catch {
+          try {
+            candidates.push(
+              path5.join(
+                fs5.realpathSync(path5.dirname(changedFile)),
+                path5.basename(changedFile)
+              )
+            );
+          } catch {
+          }
+        }
+        for (const root of roots) {
+          for (const candidate of candidates) {
+            const rel = path5.relative(root, candidate);
+            const [directory] = rel.split(path5.sep);
+            if (directory === "designs" || directory === "themes") return true;
+          }
+        }
+        return false;
+      };
+      const isWatchedLocationMocks = (changedFile) => {
+        const roots = /* @__PURE__ */ new Set([workspaceRoot, path5.resolve(rawRoot)]);
+        const target = path5.join("mocks", "locations.json");
+        const candidates = [path5.resolve(changedFile)];
+        try {
+          candidates.push(fs5.realpathSync(changedFile));
+        } catch {
+          try {
+            candidates.push(
+              path5.join(
+                fs5.realpathSync(path5.dirname(changedFile)),
+                path5.basename(changedFile)
+              )
+            );
+          } catch {
+          }
+        }
+        for (const root of roots) {
+          for (const candidate of candidates) {
+            if (path5.relative(root, candidate) === target) return true;
+          }
+        }
+        return false;
+      };
+      dev.watcher.on("all", (_event, changedFile) => {
+        if (isWatchedDesignOrTheme(changedFile)) {
+          invalidateDesignCaches();
+        }
+        if (isWatchedLocationMocks(changedFile)) {
+          cachedLocationMocks = null;
+        }
+      });
+      const dirname = path5.dirname(fileURLToPath(import.meta.url));
+      const artifactRoot = fs5.existsSync(path5.resolve(dirname, "runtime.js")) ? dirname : path5.resolve(dirname, "../dist");
+      const uiDistPath = path5.resolve(artifactRoot, "ui");
+      runtimeSource = fs5.readFileSync(path5.resolve(artifactRoot, "runtime.js"), "utf8");
       const serveUi = build_default(uiDistPath, { dev: true });
-      const uiHtml = fs4.readFileSync(path4.resolve(uiDistPath, "index.html"), "utf8").replace("</head>", '<script type="module" src="/@vite/client"></script></head>');
+      const uiHtml = fs5.readFileSync(path5.resolve(uiDistPath, "index.html"), "utf8").replace("</head>", '<script type="module" src="/@vite/client"></script></head>');
       dev.middlewares.use(async (req, res, next) => {
         const url2 = new URL(req.url ?? "/", `http://${req.headers.host}`);
         if (url2.pathname === "/__sandbox") {
@@ -32140,13 +32747,16 @@ function createDesignKitPlugin(options = {}) {
         }
         if (url2.pathname === "/__design-kit/clear-cache") {
           appConfigCache.clear();
+          cachedLocationMocks = null;
+          invalidateDesignCaches();
+          lastCompiled = null;
           res.writeHead(200, { "Content-Type": "application/json" });
           res.end(JSON.stringify({ ok: true }));
           return;
         }
         if (url2.pathname === "/__design-kit/config") {
           try {
-            const scan = scanWorkspace(workspaceRoot);
+            const scan = getWorkspaceScan();
             const frameworks = await Promise.all(
               parseMockFrameworks(workspaceRoot).map(async (entry) => {
                 const config2 = await loadMockConfig(entry.id);
@@ -32177,7 +32787,8 @@ function createDesignKitPlugin(options = {}) {
                 framework: t.framework ?? null,
                 detailsSplit: designOffersSplit(t, officialDesigns)
               })),
-              themes: scan.themes.map((t) => t.name)
+              themes: scan.themes.map((t) => t.name),
+              locations: getLocationMocks().locations
             });
           } catch (error62) {
             sendJson(res, 500, { error: errorMessage(error62) });
@@ -32205,7 +32816,10 @@ function createDesignKitPlugin(options = {}) {
           return;
         }
         if (url2.pathname === "/__design-kit/mock-config") {
-          sendJson(res, 200, { mocks: await reportMockConfigs() });
+          sendJson(res, 200, {
+            mocks: await reportMockConfigs(),
+            locations: getLocationMocks()
+          });
           return;
         }
         if (url2.pathname === "/__design-kit/localized-content") {
@@ -32243,16 +32857,16 @@ function createDesignKitPlugin(options = {}) {
         ) ?? [];
         if (locale && view) {
           const fw = url2.searchParams.get("framework") || "gdpr";
-          const p = path4.join(workspaceRoot, "mocks", fw, "i18n", `${locale}.ts`);
-          if (!fs4.existsSync(p)) {
+          const p = path5.join(workspaceRoot, "mocks", fw, "i18n", `${locale}.ts`);
+          if (!fs5.existsSync(p)) {
             res.writeHead(404);
             res.end(`Locale ${locale} not found for framework ${fw}`);
             return;
           }
-          const scan = scanWorkspace(workspaceRoot);
+          const scan = getWorkspaceScan();
           const themeName = url2.searchParams.get("theme") || scan.themes[0]?.name || "";
           const theme = scan.themes.find((t) => t.name === themeName) ?? null;
-          const themeCSS = theme ? loadThemeCSS(theme) || null : null;
+          const themeCSS = getThemeCss(theme);
           if (server) {
             server.ssrLoadModule(p, { fixStacktrace: true }).then((module) => {
               const content = localeContent(module);
@@ -32284,7 +32898,7 @@ function createDesignKitPlugin(options = {}) {
               );
             }).catch((err) => {
               console.error(
-                `[Design Kit] Failed to execute locale ${locale}:`,
+                `[Design Studio] Failed to execute locale ${locale}:`,
                 err
               );
               res.writeHead(500);
@@ -32323,7 +32937,7 @@ function createDesignKitPlugin(options = {}) {
             return;
           }
           const { service, config: config2, folder } = match;
-          const localePath = path4.join(
+          const localePath = path5.join(
             workspaceRoot,
             "mocks",
             folder,
@@ -32332,8 +32946,8 @@ function createDesignKitPlugin(options = {}) {
           );
           let serviceName;
           try {
-            if (!server || !fs4.existsSync(localePath))
-              throw new Error("[Design Kit] Primary mock locale is missing");
+            if (!server || !fs5.existsSync(localePath))
+              throw new Error("[Design Studio] Primary mock locale is missing");
             const locale2 = await server.ssrLoadModule(localePath, {
               fixStacktrace: true
             });
@@ -32342,7 +32956,7 @@ function createDesignKitPlugin(options = {}) {
             res.writeHead(422, { "Content-Type": "application/json" });
             res.end(
               JSON.stringify({
-                error: error62 instanceof Error ? error62.message : "[Design Kit] Invalid mock service label"
+                error: error62 instanceof Error ? error62.message : "[Design Studio] Invalid mock service label"
               })
             );
             return;
@@ -32451,8 +33065,8 @@ function createDesignKitPlugin(options = {}) {
             (entry) => entry.id === fw
           );
           const primaryLocale = known ? (await loadMockConfig(fw))?.languages.primary : null;
-          const localePath = primaryLocale ? path4.join(workspaceRoot, "mocks", fw, "i18n", `${primaryLocale}.ts`) : null;
-          if (!server || !localePath || !fs4.existsSync(localePath)) {
+          const localePath = primaryLocale ? path5.join(workspaceRoot, "mocks", fw, "i18n", `${primaryLocale}.ts`) : null;
+          if (!server || !localePath || !fs5.existsSync(localePath)) {
             res.writeHead(200, { "Content-Type": "application/json" });
             res.end(JSON.stringify({ disclosures: [], domains: [] }));
             return;
@@ -32466,7 +33080,7 @@ function createDesignKitPlugin(options = {}) {
             res.end(body ?? JSON.stringify({ disclosures: [], domains: [] }));
           }).catch((err) => {
             console.error(
-              `[Design Kit] Failed to load mock translations for vendor storage:`,
+              `[Design Studio] Failed to load mock translations for vendor storage:`,
               err
             );
             res.writeHead(200, { "Content-Type": "application/json" });
@@ -32520,7 +33134,7 @@ function createDesignKitPlugin(options = {}) {
                         .then(res => res.json())
                         .then(data => {
                             if (data.errors && data.errors.length) {
-                                console.error('[Design Kit] Design compilation errors:', data.errors);
+                                console.error('[Design Studio] Design compilation errors:', data.errors);
                                 return;
                             }
                             
@@ -32537,16 +33151,16 @@ function createDesignKitPlugin(options = {}) {
                                     window.__1consent.openNotice();
                                 }
                             } else {
-                                console.error('[Design Kit] ViewEngine not found on window.__1consent');
+                                console.error('[Design Studio] ViewEngine not found on window.__1consent');
                             }
                         })
-                        .catch(err => console.error('[Design Kit] Failed to load design:', err));
+                        .catch(err => console.error('[Design Studio] Failed to load design:', err));
                 })();
                 `;
       }
       if (id.startsWith("\0@1consent/cmp-runtime")) {
         if (!runtimeSource) {
-          throw new Error("[Design Kit] Bundled CMP runtime is not available.");
+          throw new Error("[Design Studio] Bundled CMP runtime is not available.");
         }
         return runtimeSource;
       }
@@ -32554,8 +33168,14 @@ function createDesignKitPlugin(options = {}) {
     async hotUpdate(ctx) {
       if (this.environment.name !== "client") return;
       const file2 = ctx.file;
-      const rel = path4.relative(workspaceRoot, file2);
-      const [directory, framework, filename, ...rest] = rel.split(path4.sep);
+      const rel = path5.relative(workspaceRoot, file2);
+      const [directory, framework, filename, ...rest] = rel.split(path5.sep);
+      if (rel === path5.join("mocks", "locations.json")) {
+        cachedLocationMocks = null;
+        getLocationMocks();
+        this.environment.hot.send({ type: "full-reload", path: "*" });
+        return [];
+      }
       if (directory === "mocks" && framework && filename === "config.ts" && rest.length === 0) {
         appConfigCache.invalidate(framework);
         await inspectMockConfig(framework);
@@ -32565,6 +33185,7 @@ function createDesignKitPlugin(options = {}) {
       if (directory !== "designs" && directory !== "themes") {
         return;
       }
+      invalidateDesignCaches();
       const compiled = compileCurrentDesign();
       if (compiled && server) {
         server.hot.send("1consent:compiled", {
@@ -32579,6 +33200,22 @@ function createDesignKitPlugin(options = {}) {
       return [];
     }
   };
+  function resolveSandboxLocation(locationId) {
+    if (locationId === null) return null;
+    const locationMocks = getLocationMocks();
+    if (locationMocks.error) {
+      throw new SandboxParamError(
+        `Location ${JSON.stringify(locationId)} can't be applied: ${locationMocks.file} is invalid (${locationMocks.error}).`
+      );
+    }
+    const preset = findLocationPreset(locationMocks.locations, locationId);
+    if (!preset) {
+      throw new SandboxParamError(
+        `Unknown "location" ${JSON.stringify(locationId)}; not found in ${locationMocks.file}.`
+      );
+    }
+    return preset;
+  }
   function readSandboxParams(url2) {
     const rawPage = url2.searchParams.get("page") ?? "sample";
     const page = PREVIEW_PAGES.find((candidate) => candidate === rawPage);
@@ -32592,7 +33229,8 @@ function createDesignKitPlugin(options = {}) {
       initialMode: parseColorModeParam(url2.searchParams.get("mode")),
       page,
       customUrl,
-      language: url2.searchParams.get("lang")
+      language: url2.searchParams.get("lang"),
+      locationPreset: resolveSandboxLocation(url2.searchParams.get("location"))
     };
   }
   function parsePreviewUrl(raw) {
@@ -32646,20 +33284,25 @@ function createDesignKitPlugin(options = {}) {
     const configProblem = config2 ? null : configError ?? `mocks/${fw}/config.ts is missing.`;
     let bootstrapScript = "";
     if (config2) {
+      const locatedConfig = applyLocationPreset(config2, sandboxParams.locationPreset);
+      const sandboxGeo = resolveLocationSandboxGeo(
+        locatedConfig,
+        sandboxParams.locationPreset
+      );
       const uiDataQuery = url2.search || `?framework=${fw}`;
       const rawPatch = appearance.patch;
       const { showClose, closeMeans, ...appearancePatch } = rawPatch ?? {};
       const mergedAppearance = mergeAppearance(
-        previewBaseAppearance(config2.appearance, rawPatch),
+        previewBaseAppearance(locatedConfig.appearance, rawPatch),
         appearancePatch
       );
-      const previewAppearance = config2.framework.type === "us" && mergedAppearance.trigger === void 0 ? { ...mergedAppearance, trigger: DEFAULT_TRIGGER_APPEARANCE } : mergedAppearance;
-      const hasPreviewTrigger = config2.framework.type === "us" || previewAppearance.trigger !== void 0;
+      const previewAppearance = locatedConfig.framework.type === "us" && mergedAppearance.trigger === void 0 ? { ...mergedAppearance, trigger: DEFAULT_TRIGGER_APPEARANCE } : mergedAppearance;
+      const hasPreviewTrigger = locatedConfig.framework.type === "us" || previewAppearance.trigger !== void 0;
       const managedViews = compileCurrentDesign(url2)?.managedViews;
       const patchedConfig = {
         // Served configs name every supported language, as the bootstrap does.
         ...withNativeLanguageLabels(
-          previewLanguages ? { ...config2, languages: previewLanguages } : config2
+          previewLanguages ? { ...locatedConfig, languages: previewLanguages } : locatedConfig
         ),
         ...showClose !== void 0 ? { showClose } : {},
         ...closeMeans !== void 0 ? { closeMeans } : {},
@@ -32674,12 +33317,14 @@ function createDesignKitPlugin(options = {}) {
             trigger: managedViews?.trigger ?? `/__design-kit/executor.js${uiDataQuery}`
           } : {},
           uiData: `/__design-kit/ui-data/{locale}/{view}.json${uiDataQuery}`,
-          serviceDetails: `/v/${config2.framework.id}/services/{serviceId}.json?stage=preview`,
-          serviceIds: config2.cmp.serviceIds
+          serviceDetails: `/v/${locatedConfig.framework.id}/services/{serviceId}.json?stage=preview`,
+          serviceIds: locatedConfig.cmp.serviceIds
         }
       };
+      const geoAssignment = sandboxGeo ? `window.__1C_GEO = ${inlineJson(sandboxGeo)};
+` : "";
       bootstrapScript = `
-window.__1CONSENT_CONFIG__ = ${inlineJson(patchedConfig, 2)};
+${geoAssignment}window.__1CONSENT_CONFIG__ = ${inlineJson(patchedConfig, 2)};
 (function() {
     var s = document.createElement("script");
     s.type = "module";
@@ -32832,7 +33477,7 @@ window.__1CONSENT_CONFIG__ = ${inlineJson(patchedConfig, 2)};
         const compiled = compileCurrentDesign(url2);
         if (!compiled) {
           res.writeHead(404, { "Content-Type": "text/javascript; charset=utf-8" });
-          res.end("console.error('[Design Kit] No design found');");
+          res.end("console.error('[Design Studio] No design found');");
           return;
         }
         served = {
@@ -32858,13 +33503,13 @@ window.__1CONSENT_CONFIG__ = ${inlineJson(patchedConfig, 2)};
 (function() {
     const data = ${data};
     if (data.errors.length > 0) {
-        console.error('[Design Kit] Design compilation errors:', data.errors);
+        console.error('[Design Studio] Design compilation errors:', data.errors);
         return;
     }
     if (window.__1consent && window.__1consent.viewEngine) {
         window.__1consent.viewEngine.registerDesign(data.program, data.css);
     } else {
-        console.error('[Design Kit] ViewEngine not found on window.__1consent');
+        console.error('[Design Studio] ViewEngine not found on window.__1consent');
     }
 })();
         `.trim()
@@ -32934,11 +33579,16 @@ window.__1CONSENT_CONFIG__ = ${inlineJson(patchedConfig, 2)};
       throw new SandboxParamError(
         `There's no design "${url2.searchParams.get("design") ?? ""}" in ./designs.`
       );
-    return compileDetailsSplit(
+    const key = `${selected.design.dir}::${selected.theme?.tokensFile ?? ""}`;
+    const cached2 = compiledSplitCache.get(key);
+    if (cached2) return cached2;
+    const compiled = compileDetailsSplit(
       selected.design.dir,
       splitSources(selected.design),
       selected.theme
     );
+    compiledSplitCache.set(key, compiled);
+    return compiled;
   }
   function bannerProgram(compiled, appearance) {
     if (!appearance.split) return compiled.program;
@@ -32953,7 +33603,7 @@ window.__1CONSENT_CONFIG__ = ${inlineJson(patchedConfig, 2)};
     return `/__design-kit/executor.js?${query.toString()}`;
   }
   function selectDesign(url2) {
-    const scan = scanWorkspace(workspaceRoot);
+    const scan = getWorkspaceScan();
     let designName = url2?.searchParams.get("design") || scan.designs[0]?.name || "";
     const themeName = url2?.searchParams.get("theme") || scan.themes[0]?.name || "";
     const fw = url2?.searchParams.get("framework") || "gdpr";
@@ -32974,8 +33624,16 @@ window.__1CONSENT_CONFIG__ = ${inlineJson(patchedConfig, 2)};
   function compileCurrentDesign(url2) {
     const selected = selectDesign(url2);
     if (!selected) return null;
-    lastCompiled = compileDesign(selected.design, selected.theme);
-    return lastCompiled;
+    const key = `${selected.design.dir}::${selected.theme?.tokensFile ?? ""}`;
+    const cached2 = compiledDesignCache.get(key);
+    if (cached2) {
+      lastCompiled = cached2;
+      return cached2;
+    }
+    const compiled = compileDesign(selected.design, selected.theme);
+    compiledDesignCache.set(key, compiled);
+    lastCompiled = compiled;
+    return compiled;
   }
   return plugin;
 }

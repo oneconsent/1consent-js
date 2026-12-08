@@ -4,17 +4,17 @@
     {
       "directory": "packages/libs/react",
       "name": "@1consent/react",
-      "version": "0.3.2"
+      "version": "0.3.3"
     },
     {
       "directory": "packages/libs/nextjs",
       "name": "@1consent/nextjs",
-      "version": "0.3.2"
+      "version": "0.3.3"
     },
     {
       "directory": "packages/libs/cli",
       "name": "@1consent/cli",
-      "version": "0.3.2"
+      "version": "0.3.3"
     },
     {
       "directory": "packages/libs/site-check",
@@ -45,8 +45,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 5231,
-      "sha256": "e425922657891202ffb62c060d000d1d91c8d1826b6e7dc160166e2fca611c6f"
+      "bytes": 5753,
+      "sha256": "9312bcf32e26e4849df50d42a32bc4955bc150604a9bd1d2c4eb0bf6e1e2482e"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -60,8 +60,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 3842,
-      "sha256": "602db159281bc31f183b9223ddc88663aa657cb099164315b1d4470ac5d63e12"
+      "bytes": 3848,
+      "sha256": "9706ae9791a2ef4be9e4b1c0eb27441a3a03b4b735dad39c559df825599fcd47"
     },
     {
       "path": "RELEASING.md",
@@ -85,8 +85,8 @@
     },
     {
       "path": "packages/libs/cli/README.md",
-      "bytes": 5190,
-      "sha256": "9964751614478e1bbc8cc19509cba517500520588e3375549f06528be3fe3235"
+      "bytes": 5195,
+      "sha256": "7c83ae33329cf6e953540fbb7f5f060a5d408913540f9508b7ffee96686148b6"
     },
     {
       "path": "packages/libs/cli/THIRD_PARTY_NOTICES.md",
@@ -95,8 +95,8 @@
     },
     {
       "path": "packages/libs/cli/dist/cli.js",
-      "bytes": 956688,
-      "sha256": "816ae705add0edd891f076d06e63d91242be4a24a4e97846e2037e6164832520"
+      "bytes": 952326,
+      "sha256": "e69f00c2c3bd5588595caf1ef0958d28d178e31881b06d0a603b649e045aff28"
     },
     {
       "path": "packages/libs/cli/dist/design-kit/index.d.ts",
@@ -105,33 +105,33 @@
     },
     {
       "path": "packages/libs/cli/dist/design-kit/index.js",
-      "bytes": 1416606,
-      "sha256": "1af37606084453e711b704c5f584b5f70c85acdf2d10bfb44fe7ef5e85384d0a"
+      "bytes": 1437852,
+      "sha256": "418ef363ccb594f8cf15de1d56d7277bdacf06a66693ffda393cddb5ed99ce77"
     },
     {
       "path": "packages/libs/cli/dist/design-kit/runtime.js",
-      "bytes": 165001,
-      "sha256": "111e1a5268d0756d466b6cbd703333b953bcd118cc51aac77113507a805fce0d"
+      "bytes": 164920,
+      "sha256": "24447650652e4b0cf232756c50ce732f23ed9c64ef74946d5aea6e82d6147b2f"
     },
     {
       "path": "packages/libs/cli/dist/design-kit/ui/assets/index.css",
-      "bytes": 107655,
-      "sha256": "54efe6384c9aca860135badff79ad2f205d13c411dfbefe3ea8b28383734933c"
+      "bytes": 120520,
+      "sha256": "f4f3b34f7d3b097ce2618d96643ab5961fb5a26d53290eadf0a8228dc4e8cc18"
     },
     {
       "path": "packages/libs/cli/dist/design-kit/ui/assets/index.js",
-      "bytes": 471705,
-      "sha256": "7dbd2e195e2ea933ee0a9893567babd1835a7319c89ed8c07be268cd68c55adb"
+      "bytes": 498654,
+      "sha256": "cee25aff76e8c629e9078b09c110fb2bc22cb3868b1537de3db331ee3000518f"
     },
     {
       "path": "packages/libs/cli/dist/design-kit/ui/index.html",
-      "bytes": 584,
-      "sha256": "851e80cdc5f30f3995ef4c82a3237e2e77ccadc920cc94e2f0de4e0746e30d71"
+      "bytes": 587,
+      "sha256": "eb2b4d7c350faa4bf43276c6e1e74d8a72801597ed5156f5e9533802d900663e"
     },
     {
       "path": "packages/libs/cli/package.json",
       "bytes": 1619,
-      "sha256": "6bec80703f664d944eed767d080dac9a04056af4e3d05310d0dce124e69e2ce1"
+      "sha256": "a052251b678edf3dd6fd0c742bee8f054b154fbd2863865ab263aee2ef11a3ca"
     },
     {
       "path": "packages/libs/nextjs/LICENSE",
@@ -175,8 +175,8 @@
     },
     {
       "path": "packages/libs/nextjs/dist/server.js",
-      "bytes": 3999,
-      "sha256": "894a6d59d85c99096a1107e6ed63838ec884ef4bf19c4b17fcdd130d5c46c841"
+      "bytes": 4604,
+      "sha256": "314a76a0aeb06387eef0839c5a203feeaf36a96770407ab50994c64f4a5c1b65"
     },
     {
       "path": "packages/libs/nextjs/dist/types.d.ts",
@@ -186,7 +186,7 @@
     {
       "path": "packages/libs/nextjs/package.json",
       "bytes": 1733,
-      "sha256": "e4fbffffce7d45a2220b99926cec190a191e8a3325f1d8a1d4d7a51d3eddf703"
+      "sha256": "d3d972a98077d4d71403c7b5388aac7afe490b2819e680b4d124fbe764e16dd9"
     },
     {
       "path": "packages/libs/react/LICENSE",
@@ -210,8 +210,8 @@
     },
     {
       "path": "packages/libs/react/dist/index.js",
-      "bytes": 40245,
-      "sha256": "70c4fa00324e384d6339c0c53e461f7841a40e8b8209d3f67940376e257609ef"
+      "bytes": 40850,
+      "sha256": "7925b422c672cf94501097e047bcacb15173799538cf3189304282192fc3a704"
     },
     {
       "path": "packages/libs/react/dist/one-consent.d.ts",
@@ -246,7 +246,7 @@
     {
       "path": "packages/libs/react/package.json",
       "bytes": 1491,
-      "sha256": "24f98c55ff177159ee44c7ad69fbe3fdc386ad96d8c27902bb7bc4286de09540"
+      "sha256": "309ac84aa7d91e9af5085a4b9e6ea0397e574651ed21136d1e3a695d5cd4c052"
     },
     {
       "path": "packages/libs/site-check/LICENSE",
