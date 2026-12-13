@@ -3,6 +3,12 @@
 Releases of the `sdk` line: `@1consent/react`, `@1consent/nextjs` and `@1consent/cli` release
 together at one version. Release tags are listed in [RELEASING.md](RELEASING.md).
 
+## 0.3.4
+
+- `1c pull` no longer treats a banner’s custom `trigger.1cl.html` as a retired managed view.
+- React and Next.js share the CLI version. Their public APIs and peer
+  requirements are unchanged.
+
 ## 0.3.3
 
 - `@1consent/cli` creates a Design Studio workspace when you run `1c init`.
