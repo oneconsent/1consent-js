@@ -19973,6 +19973,7 @@ var NOTICE_POSITIONS = [
   "bottom-dock",
   "bottom-bar"
 ];
+var NOTICE_LAYOUTS = ["side", "bottom"];
 var DETAILS_POSITIONS = [
   "center-center",
   "bottom-left",
@@ -20114,6 +20115,8 @@ var noticeLayoutSchema = external_exports.object({
   theme: external_exports.literal("primary"),
   position: external_exports.enum(NOTICE_POSITIONS),
   size: external_exports.enum(["default", "compact"]),
+  // Present only for `"bottom"`; omitted means `"side"` so existing configs keep exact bytes.
+  layout: external_exports.enum(NOTICE_LAYOUTS).exclude(["side"]).optional(),
   // New fields — defaults so configs saved before they existed stay valid.
   logoAlignment: external_exports.enum(LOGO_ALIGNMENTS).default("left"),
   buttonOrder: external_exports.enum(BUTTON_ORDERS).default("reject-first"),
@@ -20147,7 +20150,8 @@ var appearanceConfigSchema = external_exports.object({
   notice: noticeLayoutSchema,
   details: detailsLayoutSchema,
   trigger: triggerLayoutSchema.optional(),
-  showOverlay: external_exports.boolean().optional()
+  showOverlay: external_exports.boolean().optional(),
+  showLanguageSelector: external_exports.boolean().optional()
 });
 var runtimeConfigSchema = external_exports.object({
   appId: external_exports.string(),
@@ -20494,6 +20498,43 @@ var THEME_OUTLINE_ERROR = "[ThemeStyle] Choose a solid Button color before using
 var persistableTokenThemeConfigSchema = storableTokenThemeConfigSchema.refine((config2) => !hasInvalidThemeOutlineInk(config2), { message: THEME_OUTLINE_ERROR });
 var updatableTokenThemeConfigSchema = tokenThemeConfigSchema.refine((config2) => !hasInvalidThemeOutlineInk(config2), { message: THEME_OUTLINE_ERROR });
 
+// ../../shared/dist/localized-copy-locale.js
+function localizedCopyScript(locale) {
+  return locale.script ?? (locale.language === "zh" || locale.language === "sr" ? locale.maximize().script : void 0);
+}
+function localizedCopyLocales(tag) {
+  let locale;
+  try {
+    locale = new Intl.Locale(tag);
+  } catch {
+    return [];
+  }
+  const { language, baseName } = locale;
+  const candidates = /* @__PURE__ */ new Set([locale.toString(), baseName]);
+  const script = localizedCopyScript(locale);
+  if (script && baseName !== language)
+    candidates.add(`${language}-${script}`);
+  if (language !== "zh" && language !== "sr" || !script || script === new Intl.Locale(language).maximize().script) {
+    candidates.add(language);
+  }
+  return [...candidates];
+}
+function resolveLocalizedCopy(copy, locale) {
+  const match = resolveLocalizedCopyWithLocale(copy, locale);
+  return match?.value;
+}
+function resolveLocalizedCopyWithLocale(copy, locale) {
+  if (!copy)
+    return void 0;
+  for (const candidate of localizedCopyLocales(locale)) {
+    const value = copy[candidate];
+    if (value !== void 0 && Object.hasOwn(copy, candidate)) {
+      return { locale: candidate, value };
+    }
+  }
+  return void 0;
+}
+
 // ../../contracts/dist/country.js
 var ISO_3166_ALPHA_2_CODES = `AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ
 BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ
@@ -20791,43 +20832,6 @@ function resolveThemeToCSS(config2, requestedMode) {
     mode: requestedMode,
     cssVariables
   };
-}
-
-// ../../shared/dist/localized-copy-locale.js
-function localizedCopyScript(locale) {
-  return locale.script ?? (locale.language === "zh" || locale.language === "sr" ? locale.maximize().script : void 0);
-}
-function localizedCopyLocales(tag) {
-  let locale;
-  try {
-    locale = new Intl.Locale(tag);
-  } catch {
-    return [];
-  }
-  const { language, baseName } = locale;
-  const candidates = /* @__PURE__ */ new Set([locale.toString(), baseName]);
-  const script = localizedCopyScript(locale);
-  if (script && baseName !== language)
-    candidates.add(`${language}-${script}`);
-  if (language !== "zh" && language !== "sr" || !script || script === new Intl.Locale(language).maximize().script) {
-    candidates.add(language);
-  }
-  return [...candidates];
-}
-function resolveLocalizedCopy(copy, locale) {
-  const match = resolveLocalizedCopyWithLocale(copy, locale);
-  return match?.value;
-}
-function resolveLocalizedCopyWithLocale(copy, locale) {
-  if (!copy)
-    return void 0;
-  for (const candidate of localizedCopyLocales(locale)) {
-    const value = copy[candidate];
-    if (value !== void 0 && Object.hasOwn(copy, candidate)) {
-      return { locale: candidate, value };
-    }
-  }
-  return void 0;
 }
 
 // ../../contracts/dist/us-subdivisions.js
@@ -28054,6 +28058,7 @@ var PREFERENCES_CONTROLS = ["filled", "outlined", "link", "none"];
 var TOGGLE_TYPES = ["switch", "checkbox"];
 var CLOSE_MEANS = ["dismiss", "reject"];
 var DETAILS_SPLIT_LAYOUTS = ["split"];
+var NOTICE_BOTTOM_LAYOUTS = ["bottom"];
 var APPEARANCE_PARAM = "appearance";
 var AppearanceParamError = class extends Error {
   constructor(detail) {
@@ -28102,11 +28107,13 @@ var PATCH_KEYS = [
   "showCategoriesInNotice",
   "showCategoryPicker",
   "showOverlay",
+  "showLanguageSelector",
   "showClose",
   "closeMeans"
 ];
 var NOTICE_KEYS = [
   "position",
+  "layout",
   "size",
   "logoAlignment",
   "buttonOrder",
@@ -28125,6 +28132,7 @@ function parseAppearancePatch(value) {
     showCategoriesInNotice: bool(value.showCategoriesInNotice, "showCategoriesInNotice"),
     showCategoryPicker: bool(value.showCategoryPicker, "showCategoryPicker"),
     showOverlay: bool(value.showOverlay, "showOverlay"),
+    showLanguageSelector: bool(value.showLanguageSelector, "showLanguageSelector"),
     showClose: bool(value.showClose, "showClose"),
     closeMeans: oneOf(CLOSE_MEANS, value.closeMeans, "closeMeans")
   });
@@ -28134,6 +28142,7 @@ function parseAppearancePatch(value) {
     assertKnownKeys(notice, NOTICE_KEYS, "notice");
     patch.notice = definedEntries({
       position: oneOf(NOTICE_POSITIONS, notice.position, "notice.position"),
+      layout: oneOf(NOTICE_BOTTOM_LAYOUTS, notice.layout, "notice.layout"),
       size: oneOf(SPACINGS, notice.size, "notice.size"),
       logoAlignment: oneOf(LOGO_ALIGNMENTS2, notice.logoAlignment, "notice.logoAlignment"),
       buttonOrder: oneOf(BUTTON_ORDERS2, notice.buttonOrder, "notice.buttonOrder"),
@@ -33296,9 +33305,21 @@ function createDesignKitPlugin(options = {}) {
         previewBaseAppearance(locatedConfig.appearance, rawPatch),
         appearancePatch
       );
-      const previewAppearance = locatedConfig.framework.type === "us" && mergedAppearance.trigger === void 0 ? { ...mergedAppearance, trigger: DEFAULT_TRIGGER_APPEARANCE } : mergedAppearance;
+      const mergedNotice = mergedAppearance.notice && typeof mergedAppearance.notice === "object" && !Array.isArray(mergedAppearance.notice) ? Object.fromEntries(Object.entries(mergedAppearance.notice)) : {};
+      const noticePos = mergedNotice.position;
+      const bottomNoticeLayout = locatedConfig.framework.type !== "tcf" && mergedNotice.layout === "bottom" && (noticePos === "bottom-center" || noticePos === "bottom-dock");
+      const { layout: _droppedNoticeLayout, ...restNotice } = mergedNotice;
+      const normalizedAppearance = {
+        ...mergedAppearance,
+        notice: bottomNoticeLayout ? { ...restNotice, layout: "bottom" } : restNotice
+      };
+      const previewAppearance = locatedConfig.framework.type === "us" && normalizedAppearance.trigger === void 0 ? { ...normalizedAppearance, trigger: DEFAULT_TRIGGER_APPEARANCE } : normalizedAppearance;
       const hasPreviewTrigger = locatedConfig.framework.type === "us" || previewAppearance.trigger !== void 0;
-      const managedViews = compileCurrentDesign(url2)?.managedViews;
+      const compiledDesign = compileCurrentDesign(url2);
+      const managedViews = compiledDesign?.managedViews;
+      const hasLocalTrigger = Boolean(
+        compiledDesign?.additionalViewNames.includes("trigger")
+      );
       const patchedConfig = {
         // Served configs name every supported language, as the bootstrap does.
         ...withNativeLanguageLabels(
@@ -33314,7 +33335,7 @@ function createDesignKitPlugin(options = {}) {
           // Split is its own artifact, loaded into the `details` slot (1CO-2005).
           ...appearance.split ? { details: detailsSplitUrl(url2) } : {},
           ...hasPreviewTrigger ? {
-            trigger: managedViews?.trigger ?? `/__design-kit/executor.js${uiDataQuery}`
+            trigger: !hasLocalTrigger && managedViews?.trigger ? managedViews.trigger : `/__design-kit/executor.js${uiDataQuery}`
           } : {},
           uiData: `/__design-kit/ui-data/{locale}/{view}.json${uiDataQuery}`,
           serviceDetails: `/v/${locatedConfig.framework.id}/services/{serviceId}.json?stage=preview`,
